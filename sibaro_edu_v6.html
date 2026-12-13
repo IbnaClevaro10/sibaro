@@ -1,0 +1,2659 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIBARO Edu v6 — Robot Sahabat Belajar, Suara Anak & Presentasi Animasi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- PDF.js & JSZip untuk pembacaan struktur PDF & PPTX secara lokal di browser -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg-soft: #eef7ff;
+      --primary: #3b82f6;
+      --primary-dark: #1d4ed8;
+      --primary-pastel: #dbeafe;
+      --sky: #38bdf8;
+      --yellow: #facc15;
+      --yellow-dark: #a16207;
+      --yellow-pastel: #fef9c3;
+      --green: #22c55e;
+      --green-dark: #15803d;
+      --green-pastel: #dcfce7;
+      --teal-pastel: #ccfbf1;
+      --teal-dark: #0f766e;
+      --coral: #fb7185;
+      --coral-dark: #be123c;
+      --coral-pastel: #ffe4e6;
+      --purple: #a855f7;
+      --purple-dark: #6b21a8;
+      --purple-pastel: #f3e8ff;
+      --orange: #fb923c;
+      --navy: #0f172a;
+      --slate: #475569;
+      --border: #e2e8f0;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-soft);
+      color: var(--navy);
+      min-height: 100vh;
+    }
+    h1, h2, h3, .kid-font { font-family: 'Fredoka', 'Nunito', sans-serif; }
+
+    /* ================= LAUNCHER SCREEN ================= */
+    .launcher-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 15% 20%, #bae6fd, #f0f9ff 48%, #fef08a 100%);
+    }
+    .launcher-card {
+      background: #fff;
+      max-width: 860px;
+      width: 100%;
+      border-radius: 36px;
+      padding: 40px;
+      box-shadow: 0 24px 60px rgba(14, 116, 144, 0.14);
+      text-align: center;
+      border: 4px solid #bae6fd;
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-pastel);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 7px 18px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      font-family: 'Nunito', sans-serif;
+    }
+    .launcher-card h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 10px; color: #0369a1; }
+    .launcher-card p { color: var(--slate); font-size: 1.03rem; max-width: 640px; margin: 0 auto 26px; line-height: 1.6; }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .mode-btn {
+      background: #f8fafc;
+      border: 3px solid var(--border);
+      border-radius: 26px;
+      padding: 24px 18px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .mode-btn:hover {
+      transform: translateY(-5px);
+      border-color: var(--sky);
+      background: #f0f9ff;
+      box-shadow: 0 14px 28px rgba(56, 189, 248, 0.22);
+    }
+    .mode-icon {
+      font-size: 2.6rem;
+      width: 72px; height: 72px; border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+      background: #fff; box-shadow: 0 6px 14px rgba(0,0,0,0.07);
+    }
+    .dual-open-btn {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff; border: none; padding: 16px 30px; border-radius: 18px;
+      font-weight: 700; font-size: 1.04rem; cursor: pointer; font-family: 'Fredoka', sans-serif;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.3); transition: 0.2s;
+    }
+    .dual-open-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+
+    /* ================= GURU DASHBOARD (?view=guru) ================= */
+    .guru-layout { max-width: 1380px; margin: 0 auto; padding: 22px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      background: #fff; padding: 16px 24px; border-radius: 22px; box-shadow: var(--shadow); margin-bottom: 22px;
+      border: 2px solid #e0f2fe;
+    }
+    .brand-title { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 48px; height: 48px; border-radius: 16px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff;
+      font-weight: 700; font-size: 1.35rem;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Fredoka', sans-serif; box-shadow: 0 6px 14px rgba(37,99,235,0.25);
+    }
+    .sync-status {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.85rem; font-weight: 700; padding: 7px 14px;
+      border-radius: 999px; background: var(--yellow-pastel); color: var(--yellow-dark);
+    }
+    .dot-pulse {
+      width: 9px; height: 9px; border-radius: 50%; background: currentColor;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+
+    .guru-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 22px; }
+    @media (max-width: 980px) { .guru-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: #fff; border-radius: 24px; padding: 22px;
+      box-shadow: var(--shadow); border: 1.5px solid var(--border); margin-bottom: 22px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+    .card-header h2 { font-size: 1.24rem; font-weight: 700; display: flex; align-items: center; gap: 8px; color: #0f172a; }
+
+    .source-tabs { display: flex; gap: 8px; background: #f1f5f9; padding: 5px; border-radius: 14px; margin-bottom: 14px; }
+    .source-tab {
+      flex: 1; padding: 9px 12px; border: none; background: transparent;
+      border-radius: 10px; font-weight: 700; font-size: 0.88rem; color: var(--slate); cursor: pointer;
+    }
+    .source-tab.active { background: #fff; color: var(--primary-dark); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+    textarea, input[type="text"] {
+      width: 100%; border: 2px solid var(--border); border-radius: 14px;
+      padding: 11px 14px; font-family: inherit; font-size: 0.94rem;
+    }
+    textarea:focus, input[type="text"]:focus { outline: none; border-color: var(--primary); }
+
+    .upload-box {
+      border: 2.5px dashed #7dd3fc; background: #f0f9ff; border-radius: 18px;
+      padding: 22px; text-align: center; cursor: pointer; display: block; transition: 0.2s;
+    }
+    .upload-box:hover { background: #e0f2fe; border-color: #0284c7; }
+
+    /* PDF Structured Preview in Guru Dashboard */
+    .pdf-preview-strip {
+      display: flex; gap: 12px; overflow-x: auto; padding: 10px 4px; margin-top: 12px;
+    }
+    .pdf-page-card {
+      min-width: 155px; max-width: 165px; background: #f8fafc; border: 2px solid #bae6fd;
+      border-radius: 14px; padding: 8px; flex-shrink: 0; text-align: left;
+    }
+    .pdf-page-card img {
+      width: 100%; height: 110px; object-fit: contain; background: #fff;
+      border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 6px;
+    }
+    .pdf-page-meta { font-size: 0.74rem; font-weight: 700; color: #0369a1; }
+    .pdf-page-snippet { font-size: 0.7rem; color: var(--slate); line-height: 1.3; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .btn {
+      border: none; border-radius: 13px; padding: 10px 16px; font-weight: 700;
+      font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 7px; transition: all 0.2s; font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-sky { background: #0ea5e9; color: #fff; }
+    .btn-sky:hover { background: #0284c7; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover { background: var(--green-dark); }
+    .btn-warning { background: var(--yellow); color: #713f12; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-purple:hover { background: var(--purple-dark); }
+    .btn-outline { background: #fff; border: 2px solid var(--border); color: var(--navy); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: var(--coral-pastel); color: var(--coral-dark); }
+
+    .voice-select-pill {
+      border: 2px solid #bae6fd; background: #f0f9ff; color: #0369a1;
+      border-radius: 12px; padding: 6px 10px; font-family: 'Nunito', sans-serif;
+      font-weight: 800; font-size: 0.82rem; cursor: pointer;
+    }
+
+    .control-banner {
+      background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+      border: 2px solid #bfdbfe; border-radius: 20px; padding: 16px 18px;
+      margin-bottom: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+
+    .desk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+    .desk-item {
+      border: 2px solid var(--border); border-radius: 14px; padding: 10px 8px;
+      text-align: center; cursor: pointer; background: #f8fafc; transition: 0.2s;
+    }
+    .desk-item:hover { border-color: #93c5fd; }
+    .desk-item.active-robot { border-color: var(--primary); background: #eff6ff; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22); }
+    .desk-item.has-question { background: #fef9c3; border-color: #facc15; }
+    .desk-item.has-ok { background: #dcfce7; border-color: #4ade80; }
+    .desk-code { font-weight: 800; font-size: 0.9rem; }
+    .desk-student { font-size: 0.78rem; color: var(--slate); }
+
+    .cluster-item { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+    .cluster-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .count-badge {
+      background: var(--primary-pastel); color: var(--primary-dark); font-weight: 800;
+      font-size: 0.76rem; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .intent-badge {
+      background: var(--purple-pastel); color: var(--purple-dark); font-weight: 800;
+      font-size: 0.74rem; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .park-card { background: #fffbeb; border: 1.5px solid #fde68a; }
+    .park-item {
+      background: #fff; border: 1px solid #fcd34d; border-radius: 12px; padding: 10px 14px;
+      margin-bottom: 8px; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    /* ================= KID-FRIENDLY CARTOON ROBOT SCREEN (?view=robot) ================= */
+    .robot-shell {
+      min-height: 100vh; display: flex; flex-direction: column;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 45%, #fef9c3 100%);
+    }
+    .robot-top-strip {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 22px; background: rgba(255,255,255,0.92); border-bottom: 3px solid #bae6fd;
+      flex-wrap: wrap; gap: 10px; backdrop-filter: blur(8px);
+    }
+    .robot-screen-area {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 18px 20px; position: relative; overflow: hidden;
+    }
+
+    /* Floating Cartoon Clouds in Background */
+    .cloud-bg {
+      position: absolute; pointer-events: none; opacity: 0.55; font-size: 3.4rem;
+      animation: floatCloud 12s ease-in-out infinite;
+    }
+    .cloud-1 { top: 18px; left: 3%; animation-delay: 0s; }
+    .cloud-2 { top: 30px; right: 4%; animation-delay: -4s; font-size: 2.8rem; }
+    .cloud-3 { bottom: 26px; left: 5%; animation-delay: -7s; font-size: 2.4rem; }
+    @keyframes floatCloud {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-10px) translateX(12px); }
+    }
+
+    .belly-display {
+      width: 100%; max-width: 1060px; min-height: 520px; background: #ffffff;
+      border-radius: 44px; border: 10px solid #7dd3fc;
+      box-shadow: 0 24px 60px rgba(3, 105, 161, 0.16), inset 0 0 36px rgba(224, 242, 254, 0.7);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px 38px; text-align: center; position: relative; overflow: hidden;
+      transition: background 0.45s ease, border-color 0.45s ease;
+    }
+
+    /* Animated SIBARO Mascot */
+    .sibaro-mascot-wrap {
+      display: inline-flex; align-items: center; justify-content: center;
+      animation: mascotBob 2.8s ease-in-out infinite;
+      margin-bottom: 8px;
+    }
+    @keyframes mascotBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-9px) rotate(1.5deg); }
+    }
+    .sibaro-eye { transform-origin: center; animation: eyeBlink 4.2s infinite; }
+    @keyframes eyeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+    .sibaro-hand-wave { transform-origin: 18px 86px; animation: handWave 1.4s ease-in-out infinite; }
+    @keyframes handWave {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-22deg); }
+    }
+    .antenna-glow { animation: antennaPulse 1.6s ease-in-out infinite; }
+    @keyframes antennaPulse {
+      0%, 100% { opacity: 0.75; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    /* Comic Speech Bubble */
+    .speech-bubble {
+      position: relative; background: #fffbeb; border: 4px solid #facc15;
+      border-radius: 28px; padding: 18px 28px; max-width: 760px;
+      font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 1.75rem; font-weight: 700;
+      color: #854d0e; box-shadow: 0 10px 24px rgba(250, 204, 21, 0.22);
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      margin: 8px 0 14px;
+    }
+    .speech-bubble::before {
+      content: ""; position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+      border-width: 0 14px 16px 14px; border-style: solid;
+      border-color: transparent transparent #facc15 transparent;
+    }
+
+    /* Calm Reassurance Card (for Out-of-Scope Questions) */
+    .calm-bubble {
+      background: #ffffff;
+      border: 4px solid #5eead4;
+      border-radius: 30px;
+      padding: 22px 30px;
+      max-width: 800px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #115e59;
+      line-height: 1.5;
+      box-shadow: 0 12px 28px rgba(20, 184, 166, 0.14);
+      margin-top: 8px;
+      animation: popIn 0.4s ease;
+    }
+
+    /* Kid-Friendly Big Touch Buttons Inside Screen */
+    .kid-action-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 14px; }
+    .kid-big-btn {
+      border: none; border-radius: 24px; padding: 14px 26px;
+      font-family: 'Fredoka', sans-serif; font-size: 1.15rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.16); transition: transform 0.12s, filter 0.15s;
+    }
+    .kid-big-btn:hover { filter: brightness(1.04); transform: translateY(-2px); }
+    .kid-big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.16); }
+    .kid-btn-yellow { background: #fde047; color: #713f12; border: 3px solid #eab308; }
+    .kid-btn-green { background: #4ade80; color: #052e16; border: 3px solid #16a34a; }
+    .kid-btn-teal { background: #5eead4; color: #134e4a; border: 3px solid #14b8a6; }
+    .kid-btn-blue { background: #38bdf8; color: #082f49; border: 3px solid #0284c7; }
+    .kid-btn-purple { background: #d8b4fe; color: #4c1d95; border: 3px solid #9333ea; }
+
+    /* Rainbow Soundwave */
+    .wave-bars { display: flex; align-items: center; justify-content: center; gap: 9px; height: 70px; margin: 10px 0; }
+    .wave-bar { width: 12px; height: 24px; border-radius: 999px; animation: soundwave 0.85s ease-in-out infinite; }
+    .wave-bar:nth-child(1) { background: #f43f5e; }
+    .wave-bar:nth-child(2) { background: #fb923c; animation-delay: 0.1s; height: 54px; }
+    .wave-bar:nth-child(3) { background: #facc15; animation-delay: 0.2s; height: 70px; }
+    .wave-bar:nth-child(4) { background: #4ade80; animation-delay: 0.3s; height: 46px; }
+    .wave-bar:nth-child(5) { background: #38bdf8; animation-delay: 0.15s; height: 68px; }
+    .wave-bar:nth-child(6) { background: #818cf8; animation-delay: 0.25s; height: 52px; }
+    .wave-bar:nth-child(7) { background: #c084fc; animation-delay: 0.05s; height: 34px; }
+    @keyframes soundwave { 0%, 100% { transform: scaleY(0.38); } 50% { transform: scaleY(1.15); } }
+
+    .live-transcript {
+      font-family: 'Nunito', sans-serif; font-size: 1.35rem; font-weight: 800; color: #0369a1;
+      background: #e0f2fe; border: 3px dashed #38bdf8; padding: 14px 24px; border-radius: 22px;
+      min-height: 58px; max-width: 760px; width: 100%;
+    }
+
+    @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+    /* ================= ANIMATED PRESENTATION STAGE (4-SLIDE STORYTELLING) ================= */
+    .ppt-stage {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      animation: slideEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideEnter { 0% { opacity: 0; transform: translateX(46px) scale(0.96); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+    .ppt-slide-indicator { position: absolute; top: 18px; right: 24px; display: flex; gap: 7px; align-items: center; }
+    .slide-dot { width: 12px; height: 12px; border-radius: 999px; background: #cbd5e1; transition: 0.3s; }
+    .slide-dot.active { width: 30px; background: #0ea5e9; }
+
+    .ppt-question-box {
+      background: linear-gradient(135deg, #dbeafe, #e0f2fe); border: 4px solid #60a5fa;
+      color: #1e3a8a; font-family: 'Fredoka', sans-serif; font-size: 2.05rem; font-weight: 700;
+      padding: 20px 32px; border-radius: 30px; margin: 10px 0; line-height: 1.3; max-width: 860px;
+      box-shadow: 0 12px 24px rgba(59, 130, 246, 0.14);
+    }
+
+    .story-split {
+      display: grid; grid-template-columns: 270px 1fr; gap: 22px; align-items: center;
+      width: 100%; max-width: 940px; margin-top: 10px; text-align: left;
+    }
+    @media (max-width: 820px) { .story-split { grid-template-columns: 1fr; text-align: center; } }
+
+    .visual-stage-box {
+      background: linear-gradient(180deg, #e0f2fe, #dcfce7);
+      border: 4px solid #7dd3fc; border-radius: 28px; padding: 14px;
+      min-height: 230px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; box-shadow: 0 10px 20px rgba(14,165,233,0.12);
+    }
+    .visual-stage-box img.pdf-slide-img {
+      width: 100%; max-height: 190px; object-fit: contain; border-radius: 14px;
+      background: #fff; border: 2px solid #bae6fd; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .ppt-answer-box {
+      background: #ffffff; border: 4px solid #86efac; color: var(--navy);
+      font-family: 'Nunito', sans-serif; font-size: 1.48rem; font-weight: 800;
+      padding: 22px 26px; border-radius: 28px; line-height: 1.5;
+      box-shadow: 0 10px 24px rgba(34, 197, 94, 0.12);
+    }
+    .kw-highlight { background: #fef08a; color: #854d0e; padding: 2px 8px; border-radius: 9px; }
+
+    .sentence-reveal {
+      display: inline; opacity: 0; animation: fadeWordIn 0.6s ease forwards;
+    }
+    @keyframes fadeWordIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Imagination Slide ("Bayangkan kalau kalian...") */
+    .imagine-card {
+      background: linear-gradient(135deg, #faf5ff, #fef9c3);
+      border: 4px solid #c084fc; border-radius: 32px; padding: 24px 32px;
+      max-width: 880px; width: 100%; box-shadow: 0 14px 30px rgba(168, 85, 247, 0.16);
+      position: relative;
+    }
+    .imagine-text {
+      font-family: 'Nunito', sans-serif; font-size: 1.58rem; font-weight: 800;
+      color: #4c1d95; line-height: 1.5; margin-top: 8px;
+    }
+    .sparkle-float { animation: sparkleSpin 3s ease-in-out infinite; display: inline-block; }
+    @keyframes sparkleSpin { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.22) rotate(12deg); } }
+
+    /* Scene SVG Animations (Sun, Leaf, Bubbles) */
+    .spin-slow { transform-origin: center; animation: spinSlow 12s linear infinite; }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .sway-leaf { transform-origin: 110px 145px; animation: swayLeaf 3s ease-in-out infinite; }
+    @keyframes swayLeaf { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+    .bubble-rise { animation: bubbleRise 2.6s ease-in-out infinite; }
+    @keyframes bubbleRise { 0% { transform: translateY(10px); opacity: 0.2; } 50% { opacity: 1; } 100% { transform: translateY(-22px); opacity: 0; } }
+
+    /* Hardware Simulator Dock */
+    .hardware-dock {
+      background: #1e293b; color: #f8fafc; padding: 13px 22px;
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px; border-top: 3px solid #334155;
+    }
+    .hw-buttons { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+    .hw-btn {
+      border: none; border-radius: 14px; padding: 11px 16px;
+      font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 0.92rem;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.35); transition: transform 0.1s;
+    }
+    .hw-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
+    .hw-yellow { background: var(--yellow); color: #422006; }
+    .hw-sky { background: #38bdf8; color: #082f49; }
+    .hw-blue-active { background: #38bdf8; color: #082f49; animation: pulseBtn 1.1s infinite; }
+    @keyframes pulseBtn { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    .hw-green { background: #4ade80; color: #052e16; }
+    .hw-red { background: #fb7185; color: #4c0519; }
+    .hw-purple { background: #c084fc; color: #3b0764; }
+    .hw-fallback { display: flex; gap: 8px; align-items: center; flex: 1; max-width: 390px; }
+    .hw-fallback input {
+      background: #0f172a; border: 1.5px solid #475569; color: #fff;
+      padding: 9px 13px; border-radius: 12px; font-size: 0.88rem;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. LAUNCHER SCREEN ==================== -->
+  <div id="launcherView" class="launcher-wrap hidden">
+    <div class="launcher-card">
+      <div class="badge-pill">🤖 SIBARO Edu v6 • Suara Anak-Anak + Efek Kartun + Intent AI Non-LLM + Smart PDF</div>
+      <div style="margin: 6px 0 8px;">
+        <span style="font-size: 3.4rem;">🤖✨</span>
+      </div>
+      <h1>Selamat Datang di SIBARO!</h1>
+      <p>
+        Pisahkan <b>Dasbor Guru</b> (untuk mengatur materi PDF/PPTX & memerintahkan SIBARO keliling) dan <b>Layar Perut SIBARO</b> (UI kartun ceria ramah anak dengan suara anak-anak, kalimat tenang untuk pertanyaan di luar materi, & presentasi animasi).
+      </p>
+
+      <div class="mode-grid">
+        <a href="?view=guru" class="mode-btn">
+          <div class="mode-icon">👩‍🏫</div>
+          <h3>Dasbor Guru</h3>
+          <span>Upload PDF terstruktur, atur mode Idle → Keliling, & pantau pertanyaan siswa per niat (intent).</span>
+        </a>
+        <a href="?view=robot" class="mode-btn">
+          <div class="mode-icon">🤖</div>
+          <h3>Layar Perut SIBARO</h3>
+          <span>Suara TTS anak-anak ceria, sapaan meja, kalimat tenang parkir pertanyaan, & presentasi animasi.</span>
+        </a>
+      </div>
+
+      <button class="dual-open-btn" onclick="openBothWindows()">
+        🚀 Buka Keduanya di Jendela Terpisah (Real-Time Sync)
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 2. DASBOR GURU (?view=guru) ==================== -->
+  <div id="guruView" class="guru-layout hidden">
+    <div class="topbar">
+      <div class="brand-title">
+        <div class="brand-logo">SB</div>
+        <div>
+          <h2 style="font-size: 1.25rem;">Dasbor Guru — SIBARO Edu v6</h2>
+          <div style="font-size: 0.82rem; color: var(--slate);">Otak AI: Intent-Aware TF-IDF + Smart PDF Section Parser + Suara Anak-Anak (Non-LLM)</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <div id="guruPhaseBadge" class="sync-status"><span class="dot-pulse"></span> Mode IDLE (Menunggu Perintah)</div>
+        <button class="btn btn-outline" onclick="window.open('?view=robot', '_blank')">🖥️ Buka Layar SIBARO</button>
+        <button class="btn btn-danger" onclick="resetAllSession()">🔄 Reset Sesi</button>
+      </div>
+    </div>
+
+    <!-- BANNER KONTROL PERINTAH SIBARO (IDLE -> KELILING -> PRESENTASI) -->
+    <div class="control-banner">
+      <div>
+        <div style="font-family: 'Fredoka', sans-serif; font-size: 1.12rem; color: #1e3a8a;" id="guruBannerTitle">
+          🤖 SIBARO sedang dalam Mode IDLE (Siaga)
+        </div>
+        <div style="font-size: 0.86rem; color: var(--slate);" id="guruBannerDesc">
+          Siapkan materi pelajaran di bawah terlebih dahulu, lalu tekan tombol untuk memerintahkan SIBARO mulai berkeliling menyapa meja siswa.
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button id="guruStartRoamBtn" class="btn btn-sky" style="padding: 12px 20px; font-size: 0.96rem;" onclick="commandStartRoaming()">
+          🚀 Perintahkan SIBARO Keliling Kelas
+        </button>
+        <button id="guruStopRoamBtn" class="btn btn-outline hidden" onclick="commandReturnStandby()">
+          ⏸️ Kembalikan ke Mode IDLE
+        </button>
+      </div>
+    </div>
+
+    <div class="guru-grid">
+      <!-- KOLOM KIRI: INPUT MATERI & DENAH KELAS -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <h2>📚 1. Materi Pelajaran Hari Ini</h2>
+            <span id="chunkCountBadge" class="count-badge">0 Bagian Aktif</span>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label style="font-size: 0.84rem; font-weight: 700; color: var(--slate); display: block; margin-bottom: 4px;">Judul Topik Pelajaran:</label>
+            <input type="text" id="topicInput" value="Fotosintesis pada Tumbuhan (IPA Kelas 4)" onchange="saveManualMaterial()" />
+          </div>
+
+          <div class="source-tabs">
+            <button class="source-tab active" id="tabTeks" onclick="switchSourceTab('teks')">✍️ Teks / Ringkasan</button>
+            <button class="source-tab" id="tabPdf" onclick="switchSourceTab('pdf')">📄 Upload PDF Asli (.pdf)</button>
+            <button class="source-tab" id="tabPptx" onclick="switchSourceTab('pptx')">📊 Upload PPT (.pptx)</button>
+          </div>
+
+          <div id="panelTeks">
+            <textarea id="materialTextarea" rows="7" placeholder="Tempelkan materi pelajaran per paragraf/subtopik di sini..."></textarea>
+          </div>
+
+          <div id="panelPdf" class="hidden">
+            <label class="upload-box">
+              <div style="font-size: 2.2rem; margin-bottom: 6px;">📄✨</div>
+              <div style="font-weight: 800; color: var(--primary-dark);">Klik untuk Upload File PDF Materi Pelajaran</div>
+              <div style="font-size: 0.82rem; color: var(--slate); margin-top: 4px;">
+                SIBARO membaca <b>struktur judul, poin, paragraf, & nomor halaman asli</b> serta menampilkan preview halaman PDF saat presentasi!
+              </div>
+              <input type="file" id="pdfFileInput" accept=".pdf" class="hidden" onchange="handlePdfUpload(event)" />
+            </label>
+          </div>
+
+          <div id="panelPptx" class="hidden">
+            <label class="upload-box">
+              <div style="font-size: 2.2rem; margin-bottom: 6px;">📊✨</div>
+              <div style="font-weight: 800; color: var(--primary-dark);">Klik untuk Upload File PowerPoint (.pptx)</div>
+              <div style="font-size: 0.82rem; color: var(--slate); margin-top: 4px;">Setiap slide & poin akan diindeks terstruktur sesuai urutan slide aslinya.</div>
+              <input type="file" id="pptxFileInput" accept=".pptx" class="hidden" onchange="handlePptxUpload(event)" />
+            </label>
+          </div>
+
+          <div id="uploadStatus" style="font-size: 0.85rem; color: var(--green-dark); font-weight: 700; margin-top: 10px;"></div>
+          <!-- Preview Halaman PDF Terstruktur -->
+          <div id="pdfPreviewStrip" class="pdf-preview-strip hidden"></div>
+
+          <div style="display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="saveManualMaterial()">💾 Simpan & Indeks Materi</button>
+            <button class="btn btn-outline" onclick="loadSampleQuestions()">✨ Uji Contoh Pertanyaan Beda Intent</button>
+          </div>
+        </div>
+
+        <!-- DENAH KELAS -->
+        <div class="card">
+          <div class="card-header">
+            <h2>🗺️ 2. Denah Meja Kelas (Pelacakan Implisit)</h2>
+            <span style="font-size: 0.8rem; color: var(--slate);">Klik meja agar SIBARO menghampiri & menyapa</span>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--slate); margin-bottom: 10px;">
+            Kuning = siswa bertanya, Hijau = siswa sudah paham / lanjut. Klik meja mana pun untuk memindahkan SIBARO ke meja tersebut.
+          </p>
+          <div class="desk-grid" id="deskGrid"></div>
+        </div>
+      </div>
+
+      <!-- KOLOM KANAN: PERTANYAAN DOMINAN & PARKIR PERTANYAAN -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <h2>🎯 3. Klaster Pertanyaan Siswa (Berbasis Intent)</h2>
+            <span id="totalAskedBadge" class="count-badge">0 Pertanyaan</span>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--slate); margin-bottom: 14px;">
+            SIBARO membedakan niat pertanyaan (<b>Definisi</b>, <b>Contoh</b>, <b>Proses</b>, <b>Fungsi</b>, <b>Sebab</b>, <b>Hasil</b>) agar pertanyaan berbeda tidak tercampur!
+          </p>
+
+          <div id="clusterList">
+            <div style="text-align: center; padding: 26px; color: #94a3b8; border: 2px dashed var(--border); border-radius: 16px;">
+              Belum ada pertanyaan masuk. Perintahkan SIBARO keliling atau klik <b>"Uji Contoh Pertanyaan Beda Intent"</b>.
+            </div>
+          </div>
+
+          <div style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <button id="guruStartPresBtn" class="btn btn-success" style="flex: 1; padding: 14px; font-size: 1rem;" onclick="finishAskingAndStartPresentation()">
+              🎬 Selesai Tanya & Mulai Presentasi Animasi
+            </button>
+            <button id="guruNextSlideBtn" class="btn btn-purple hidden" style="padding: 14px;" onclick="advancePptFlow()">
+              ⏭️ Lanjut Babak
+            </button>
+            <button id="guruFinishPresBtn" class="btn btn-outline hidden" style="padding: 14px;" onclick="finishPresentationEarly()">
+              🏁 Selesai Presentasi
+            </button>
+          </div>
+        </div>
+
+        <!-- PARKIR PERTANYAAN DI LUAR MATERI -->
+        <div class="card park-card">
+          <div class="card-header">
+            <h2 style="color: #92400e;">🌿 4. Parkir Pertanyaan (Di Luar Materi)</h2>
+            <span id="parkCountBadge" class="count-badge" style="background: #fde68a; color: #92400e;">0 Tersimpan</span>
+          </div>
+          <p style="font-size: 0.84rem; color: #92400e; margin-bottom: 12px;">
+            Saat siswa bertanya di luar materi, SIBARO menanggapi dengan kalimat tenang lalu menyimpannya baik-baik di sini untuk Ibu/Bapak Guru.
+          </p>
+          <div id="parkList">
+            <div style="font-size: 0.85rem; color: #b45309; font-style: italic;">Belum ada pertanyaan di luar materi.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. LAYAR PERUT SIBARO (?view=robot) ==================== -->
+  <div id="robotView" class="robot-shell hidden">
+    <div class="robot-top-strip">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span style="font-family: 'Fredoka', sans-serif; font-size: 1.12rem; color: #0369a1;">🤖 Layar Perut SIBARO</span>
+        <span id="voiceStatusBadge" style="font-size: 0.8rem; background: #fef9c3; color: #854d0e; padding: 5px 12px; border-radius: 999px; font-weight: 800;">
+          🔇 Klik "Tes Suara Anak" agar SIBARO bersuara
+        </span>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <select id="voicePresetSelect" class="voice-select-pill" title="Pilih gaya suara SIBARO" onchange="changeVoicePreset(this.value)">
+          <option value="imut" selected>🐣 Suara Anak-Anak</option>
+          <option value="ceria">🤖 Kartun Ceria</option>
+          <option value="lembut">🌷 Ramah Lembut</option>
+        </select>
+        <button class="btn btn-warning" style="padding: 7px 14px; font-size: 0.84rem;" onclick="unlockAndTestVoice()">
+          🔊 Tes Suara Anak
+        </button>
+        <button id="topReplayVoiceBtn" class="btn btn-outline hidden" style="padding: 7px 14px; font-size: 0.84rem;" onclick="replayCurrentVoice()">
+          🔁 Ulangi Suara
+        </button>
+        <button id="topStartRoamBtn" class="btn btn-sky hidden" style="padding: 7px 16px; font-size: 0.86rem;" onclick="commandStartRoaming()">
+          🚀 Mulai Keliling Kelas
+        </button>
+        <button id="topStartPresBtn" class="btn btn-purple hidden" style="padding: 7px 16px; font-size: 0.86rem;" onclick="finishAskingAndStartPresentation()">
+          🎬 Selesai Tanya & Mulai Presentasi
+        </button>
+        <button id="topFinishPresBtn" class="btn btn-success hidden" style="padding: 7px 16px; font-size: 0.86rem;" onclick="finishPresentationEarly()">
+          🏁 Selesai Presentasi
+        </button>
+      </div>
+    </div>
+
+    <div class="robot-screen-area">
+      <div class="cloud-bg cloud-1">☁️</div>
+      <div class="cloud-bg cloud-2">⭐</div>
+      <div class="cloud-bg cloud-3">☁️</div>
+
+      <div class="belly-display" id="bellyDisplay" onclick="handleBellyClick()">
+        <!-- Dynamic Kid-Friendly Cartoon UI Rendered Here -->
+      </div>
+    </div>
+
+    <!-- Hardware Dock Simulator (Kontrol Tombol Fisik SIBARO) -->
+    <div class="hardware-dock">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 0.8rem; color: #94a3b8; font-weight: 700;">KONTROL SIBARO:</span>
+        <span id="robotDeskIndicator" style="background: #334155; padding: 5px 11px; border-radius: 9px; font-size: 0.82rem; font-weight: 700;">Mode: IDLE</span>
+      </div>
+
+      <div class="hw-buttons">
+        <!-- Tombol saat Standby -->
+        <button id="btnDockStartRoam" class="hw-btn hw-sky hidden" onclick="commandStartRoaming()">🚀 MULAI KELILING KELAS</button>
+
+        <!-- Tombol saat Sesi Keliling / Tanya -->
+        <button id="btnPhysicalWhisper" class="hw-btn hw-yellow hidden" onclick="triggerWhisperButton()">🎤 [1] MULAI BISIK</button>
+        <button id="btnPhysicalOk" class="hw-btn hw-green hidden" onclick="triggerOkButton()">👍 [2] LANJUT MEJA BERIKUTNYA</button>
+        <button id="btnPhysicalCancel" class="hw-btn hw-red hidden" onclick="triggerCancelButton()">🔄 [3] ULANGI</button>
+        <button id="btnDockStartPres" class="hw-btn hw-purple hidden" onclick="finishAskingAndStartPresentation()">🎬 SELESAI TANYA & MULAI PRESENTASI</button>
+
+        <!-- Tombol saat Sesi Presentasi -->
+        <button id="btnDockPrevSlide" class="hw-btn hw-yellow hidden" onclick="prevPptFlow()">⏮️ SEBELUMNYA</button>
+        <button id="btnDockNextSlide" class="hw-btn hw-purple hidden" onclick="advancePptFlow()">⏭️ LANJUT BABAK</button>
+        <button id="btnDockBackStandby" class="hw-btn hw-green hidden" onclick="commandReturnStandby()">🏠 MODE IDLE</button>
+      </div>
+
+      <div class="hw-fallback hidden" id="fallbackBox">
+        <input type="text" id="textFallbackInput" placeholder="Atau ketik pertanyaan siswa..." onkeydown="if(event.key==='Enter') submitFallbackText()" />
+        <button class="btn btn-primary" onclick="submitFallbackText()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DEFAULT STRUCTURED MATERIAL ====================
+    const DEFAULT_SECTIONS = [
+      {
+        id: 'sec-1',
+        heading: 'Pengertian Fotosintesis',
+        pageNum: null,
+        body: 'Fotosintesis adalah proses tumbuhan hijau membuat makanannya sendiri dengan bantuan cahaya matahari. Proses ini terjadi terutama di bagian daun yang memiliki zat hijau daun bernama klorofil.'
+      },
+      {
+        id: 'sec-2',
+        heading: 'Contoh Fotosintesis di Sekitar Kita',
+        pageNum: null,
+        body: 'Contoh fotosintesis pada tumbuhan di sekitar kita misalnya terjadi pada pohon mangga di halaman, tanaman bayam, bunga matahari, kaktus, dan rumput hijau yang tumbuh subur saat terkena sinar matahari pagi.'
+      },
+      {
+        id: 'sec-3',
+        heading: 'Fungsi Klorofil dan Cahaya Matahari',
+        pageNum: null,
+        body: 'Klorofil berfungsi menangkap energi cahaya matahari untuk mengubah air dan gas karbon dioksida menjadi glukosa (gula) sebagai energi pertumbuhan tumbuhan.'
+      },
+      {
+        id: 'sec-4',
+        heading: 'Cara dan Proses Penyerapan Bahan',
+        pageNum: null,
+        body: 'Proses fotosintesis dimulai saat air diserap oleh akar dari dalam tanah lalu dialirkan ke daun melalui batang. Sementara itu, gas karbon dioksida masuk ke daun melalui mulut daun kecil yang disebut stomata.'
+      },
+      {
+        id: 'sec-5',
+        heading: 'Hasil Fotosintesis dan Manfaatnya',
+        pageNum: null,
+        body: 'Hasil dari proses fotosintesis adalah glukosa sebagai sumber energi tumbuhan serta gas oksigen yang dilepaskan ke udara. Gas oksigen ini sangat bermanfaat untuk pernapasan manusia dan hewan.'
+      },
+      {
+        id: 'sec-6',
+        heading: 'Akibat Tanpa Cahaya Matahari',
+        pageNum: null,
+        body: 'Tanpa cahaya matahari, tumbuhan hijau tidak dapat melakukan fotosintesis dengan baik sehingga daunnya bisa menguning, lemas, dan akhirnya layu.'
+      }
+    ];
+
+    const DESKS = [
+      { id: 'A1', student: 'Budi' }, { id: 'A2', student: 'Siti' }, { id: 'A3', student: 'Raka' }, { id: 'A4', student: 'Nisa' },
+      { id: 'B1', student: 'Dani' }, { id: 'B2', student: 'Ayu' },  { id: 'B3', student: 'Fajar' }, { id: 'B4', student: 'Lina' },
+      { id: 'C1', student: 'Tono' }, { id: 'C2', student: 'Maya' }, { id: 'C3', student: 'Gilang' }, { id: 'C4', student: 'Putri' }
+    ];
+
+    // Preset Suara Anak-Anak (Default: 'imut' = pitch 1.50, rate 1.02)
+    const VOICE_PRESETS = {
+      imut:   { label: '🐣 Anak-Anak', pitch: 1.50, rate: 1.02 },
+      ceria:  { label: '🤖 Kartun Ceria', pitch: 1.35, rate: 1.00 },
+      lembut: { label: '🌷 Lembut', pitch: 1.22, rate: 0.94 }
+    };
+
+    const CALM_OUT_OF_SCOPE_TEXT =
+      'Wah, pertanyaanmu menarik sekali! Supaya belajar hari ini tetap fokus, pertanyaanmu SIBARO simpan baik-baik dulu di Parkir Pertanyaan ya, nanti Ibu atau Bapak Guru yang bantu jawab setelah sesi ini.';
+
+    let appState = {
+      topic: 'Fotosintesis pada Tumbuhan (IPA Kelas 4)',
+      sourceType: 'manual', // 'manual' | 'pdf' | 'pptx'
+      sourceFileName: '',
+      sections: JSON.parse(JSON.stringify(DEFAULT_SECTIONS)),
+      pdfPages: [], // [{ pageNum, title, snippet, thumb }]
+      materialText: DEFAULT_SECTIONS.map(s => `${s.heading}\n${s.body}`).join('\n\n'),
+      currentDesk: 'A1',
+      deskStatus: {},
+      questions: [],
+      voicePreset: 'imut', // Default: Suara Anak-Anak
+      // robotMode: 'standby' | 'greeting' | 'listening' | 'confirm' | 'ppt' | 'finished'
+      robotMode: 'standby',
+      greetingNonce: 0,
+      confirmNonce: 0,
+      confirmType: 'happy', // 'happy' | 'calm' | 'info'
+      confirmMessage: '',
+      confirmSpeech: '',
+      liveTranscript: '',
+      micNotice: '',
+      pptQueue: [],
+      pptClusterIndex: 0,
+      pptSlideStep: 1 // 1: Pertanyaan, 2: Penjelasan + Visual/PDF, 3: Bayangkan Kalau Kalian, 4: Giliran Guru
+    };
+
+    const channel = new BroadcastChannel('sibaro_edu_v6_sync');
+    function broadcastState() {
+      try {
+        localStorage.setItem('sibaro_edu_v6_state', JSON.stringify(appState));
+      } catch (e) {
+        try {
+          const lite = { ...appState, pdfPages: appState.pdfPages.map(p => ({ ...p, thumb: '' })) };
+          localStorage.setItem('sibaro_edu_v6_state', JSON.stringify(lite));
+        } catch (err) {}
+      }
+      channel.postMessage({ type: 'STATE_UPDATE', state: appState });
+    }
+    channel.onmessage = (event) => {
+      if (event.data && event.data.type === 'STATE_UPDATE') {
+        appState = event.data.state;
+        renderCurrentView();
+      }
+    };
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'sibaro_edu_v6_state' && e.newValue) {
+        appState = JSON.parse(e.newValue);
+        renderCurrentView();
+      }
+    });
+
+    function loadSavedState() {
+      const saved = localStorage.getItem('sibaro_edu_v6_state');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+          if (!appState.sections || !appState.sections.length) {
+            appState.sections = JSON.parse(JSON.stringify(DEFAULT_SECTIONS));
+          }
+          if (!VOICE_PRESETS[appState.voicePreset]) appState.voicePreset = 'imut';
+        } catch (err) {}
+      }
+    }
+
+    // ==================== WEB AUDIO API CARTOON SFX ENGINE ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch (e) { return null; }
+    }
+
+    function playTone(freq, startOffset, duration, type = 'sine', gainPeak = 0.14) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + startOffset);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, ctx.currentTime + startOffset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + startOffset);
+        osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playSfx(kind) {
+      if (kind === 'pop') {
+        playTone(523.25, 0, 0.11, 'triangle', 0.16);
+        playTone(659.25, 0.08, 0.15, 'triangle', 0.18);
+      } else if (kind === 'calm') {
+        playTone(440.00, 0, 0.28, 'sine', 0.12);
+        playTone(554.37, 0.14, 0.34, 'sine', 0.12);
+        playTone(659.25, 0.28, 0.42, 'sine', 0.10);
+      } else if (kind === 'magic') {
+        [587.33, 739.99, 880, 1174.66].forEach((f, i) => playTone(f, i * 0.07, 0.22, 'sine', 0.13));
+      } else if (kind === 'fanfare') {
+        playTone(523.25, 0, 0.10, 'triangle', 0.16);
+        playTone(659.25, 0.09, 0.10, 'triangle', 0.16);
+        playTone(783.99, 0.18, 0.11, 'triangle', 0.16);
+        playTone(1046.5, 0.29, 0.28, 'triangle', 0.18);
+      }
+    }
+
+    // ==================== INTENT-AWARE NON-LLM AI ENGINE (TF-IDF + INTENT CLASSIFIER) ====================
+    const INTENT_RULES = [
+      {
+        key: 'CONTOH',
+        label: '🌟 Contoh Nyata',
+        qPatterns: [/\bcontoh(nya)?\b/, /\bmisal(nya)?\b/, /\bseperti apa\b/, /\bjenis\b/, /\bmacam\b/, /\bsebutkan\b/, /\btumbuhan apa\b/, /\bhewan apa\b/, /\bbenda apa\b/],
+        docSignals: ['contoh', 'misalnya', 'seperti', 'antara lain', 'di antaranya', 'jenis', 'macam', 'pohon', 'tanaman', 'yaitu']
+      },
+      {
+        key: 'DEFINISI',
+        label: '📖 Pengertian / Definisi',
+        qPatterns: [/\bapa itu\b/, /\bapa yang dimaksud\b/, /\bpengertian\b/, /\barti(nya)?\b/, /\bmaksud(nya)?\b/, /\bdefinisi\b/, /\badalah apa\b/, /\bdisebut apa\b/],
+        docSignals: ['adalah', 'merupakan', 'pengertian', 'definisi', 'diartikan', 'disebut', 'ialah', 'berarti']
+      },
+      {
+        key: 'FUNGSI',
+        label: '💡 Fungsi & Manfaat',
+        qPatterns: [/\bfungsi(nya)?\b/, /\bmanfaat(nya)?\b/, /\bguna(nya)?\b/, /\bkegunaan\b/, /\bbuat apa\b/, /\buntuk apa\b/, /\bperan(nya)?\b/],
+        docSignals: ['berfungsi', 'fungsi', 'manfaat', 'bermanfaat', 'berguna', 'untuk', 'peran', 'membantu']
+      },
+      {
+        key: 'PROSES',
+        label: '⚙️ Proses & Cara Kerja',
+        qPatterns: [/\bbagaimana\b/, /\bgimana\b/, /\bcara(nya)?\b/, /\bproses(nya)?\b/, /\btahap\b/, /\blangkah\b/, /\bterjadi(nya)?\b/, /\balur\b/],
+        docSignals: ['proses', 'cara', 'dimulai', 'tahap', 'langkah', 'diserap', 'dialirkan', 'masuk', 'mengubah', 'melalui']
+      },
+      {
+        key: 'HASIL',
+        label: '🎁 Hasil & Dampak',
+        qPatterns: [/\bhasil(nya)?\b/, /\bmenghasilkan\b/, /\bterbentuk\b/, /\bkeluar(nya)?\b/, /\bproduk\b/, /\boutput\b/],
+        docSignals: ['hasil', 'menghasilkan', 'dilepaskan', 'terbentuk', 'oksigen', 'glukosa', 'menjadi']
+      },
+      {
+        key: 'SEBAB',
+        label: '❓ Sebab & Akibat',
+        qPatterns: [/\bkenapa\b/, /\bmengapa\b/, /\bpenyebab\b/, /\bsebab\b/, /\bakibat\b/, /\bkalau tidak\b/, /\bjika tidak\b/, /\btanpa\b/],
+        docSignals: ['karena', 'sebab', 'akibat', 'sehingga', 'tanpa', 'menguning', 'layu', 'klorofil', 'zat hijau']
+      },
+      {
+        key: 'TEMPAT',
+        label: '📍 Tempat & Bagian',
+        qPatterns: [/\bdi mana\b/, /\bdimana\b/, /\bbagian\b/, /\bletak\b/, /\btempat\b/, /\borgan\b/],
+        docSignals: ['bagian', 'di daun', 'di akar', 'tempat', 'terjadi di', 'stomata', 'batang', 'letak']
+      }
+    ];
+
+    const STOPWORDS = new Set([
+      'apa', 'apakah', 'kenapa', 'mengapa', 'bagaimana', 'gimana', 'siapa', 'dimana', 'kapan',
+      'yang', 'dan', 'di', 'ke', 'dari', 'ini', 'itu', 'untuk', 'dengan', 'pada', 'adalah',
+      'ya', 'yuk', 'dong', 'sih', 'kak', 'bu', 'pak', 'robot', 'sibaro', 'tanya', 'mau', 'bisa',
+      'dapat', 'dalam', 'oleh', 'sebagai', 'serta', 'juga', 'atau', 'jika', 'maka', 'agar',
+      'supaya', 'nya', 'nih', 'kah', 'lah', 'tentang', 'coba', 'jelaskan', 'jelasin'
+    ]);
+
+    const INTENT_META_WORDS = new Set(['contoh', 'pengertian', 'definisi', 'arti', 'maksud', 'fungsi', 'manfaat', 'cara', 'proses', 'hasil', 'akibat', 'sebab']);
+
+    const SYNONYMS = {
+      'surya': 'matahari', 'sinar': 'cahaya', 'bikin': 'membuat', 'buat': 'membuat',
+      'masak': 'membuat', 'makanan': 'glukosa', 'nafas': 'pernapasan', 'bernafas': 'pernapasan',
+      'warnanya': 'warna', 'tumbuhan': 'tumbuhan', 'tanaman': 'tumbuhan'
+    };
+
+    function getDocumentVocab() {
+      const vocab = new Set();
+      appState.sections.forEach(s => {
+        const words = (s.heading + ' ' + s.body).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/);
+        words.forEach(w => { if (w.length > 4) vocab.add(w); });
+      });
+      return vocab;
+    }
+
+    function normalizeCompoundWords(rawText) {
+      let text = rawText.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      const vocab = getDocumentVocab();
+      const words = text.split(' ');
+      const merged = [];
+      for (let i = 0; i < words.length; i++) {
+        if (i + 1 < words.length) {
+          const joined = words[i] + words[i + 1];
+          if (vocab.has(joined)) {
+            merged.push(joined);
+            i++;
+            continue;
+          }
+        }
+        merged.push(words[i]);
+      }
+      return merged.join(' ');
+    }
+
+    function detectIntent(rawText) {
+      const normalized = normalizeCompoundWords(rawText);
+      for (const rule of INTENT_RULES) {
+        if (rule.qPatterns.some(rx => rx.test(normalized))) {
+          return { key: rule.key, label: rule.label };
+        }
+      }
+      return { key: 'UMUM', label: '💬 Pertanyaan Materi' };
+    }
+
+    function stemWord(w) {
+      let s = w;
+      if (s.length > 6) s = s.replace(/(kannya|annya|inya|nya|kan|lah|kah)$/, '');
+      else if (s.length > 5) s = s.replace(/(nya|lah|kah)$/, '');
+      if (s.length > 6) s = s.replace(/^(meng|meny|mem|men|ber|ter|per|pe|di)/, '');
+      return SYNONYMS[s] || s;
+    }
+
+    function tokenize(text, excludeIntentMeta = false) {
+      const normalized = normalizeCompoundWords(text);
+      return normalized
+        .split(/\s+/)
+        .map(w => stemWord(w))
+        .filter(w => w.length > 2 && !STOPWORDS.has(w) && (!excludeIntentMeta || !INTENT_META_WORDS.has(w)));
+    }
+
+    function computeIdfMap(sections) {
+      const df = {};
+      const N = Math.max(1, sections.length);
+      sections.forEach(sec => {
+        const uniq = new Set(tokenize(sec.heading + ' ' + sec.body));
+        uniq.forEach(t => df[t] = (df[t] || 0) + 1);
+      });
+      const idf = {};
+      Object.keys(df).forEach(t => {
+        idf[t] = Math.log((N + 1) / (df[t] + 1)) + 1;
+      });
+      return idf;
+    }
+
+    function weightedCosine(tokensA, tokensB, idfMap = {}) {
+      if (!tokensA.length || !tokensB.length) return 0;
+      const freqA = {}, freqB = {};
+      tokensA.forEach(t => freqA[t] = (freqA[t] || 0) + 1);
+      tokensB.forEach(t => freqB[t] = (freqB[t] || 0) + 1);
+
+      const allTerms = new Set([...Object.keys(freqA), ...Object.keys(freqB)]);
+      let dot = 0, magA = 0, magB = 0;
+      allTerms.forEach(term => {
+        const w = idfMap[term] || 1.2;
+        const a = (freqA[term] || 0) * w;
+        const b = (freqB[term] || 0) * w;
+        dot += a * b;
+        magA += a * a;
+        magB += b * b;
+      });
+      return (magA && magB) ? dot / (Math.sqrt(magA) * Math.sqrt(magB)) : 0;
+    }
+
+    function matchQuestionToMaterial(questionText) {
+      const sections = appState.sections || [];
+      if (!sections.length) {
+        return { intent: 'UMUM', intentLabel: '💬 Pertanyaan Materi', matchedChunk: '', matchedHeading: '', matchedPageNum: null, score: 0, inScope: false };
+      }
+
+      const intentObj = detectIntent(questionText);
+      const idfMap = computeIdfMap(sections);
+      const qTokens = tokenize(questionText, false);
+      const qTopicTokens = tokenize(questionText, true);
+
+      const docVocabStemmed = new Set();
+      sections.forEach(s => tokenize(s.heading + ' ' + s.body, true).forEach(t => docVocabStemmed.add(t)));
+      const topicOverlapCount = qTopicTokens.filter(t => docVocabStemmed.has(t)).length;
+
+      if (topicOverlapCount === 0) {
+        return {
+          intent: intentObj.key,
+          intentLabel: intentObj.label,
+          matchedChunk: '',
+          matchedHeading: '',
+          matchedPageNum: null,
+          score: 0,
+          inScope: false
+        };
+      }
+
+      const intentRule = INTENT_RULES.find(r => r.key === intentObj.key);
+      let bestSec = null;
+      let bestTotalScore = 0;
+      let bestLexicalScore = 0;
+
+      sections.forEach(sec => {
+        const fullSecText = (sec.heading + ' ' + sec.body).toLowerCase();
+        const headingTokens = tokenize(sec.heading, false);
+        const bodyTokens = tokenize(sec.body, false);
+        const allSecTokens = [...headingTokens, ...headingTokens, ...bodyTokens];
+
+        const lexicalScore = weightedCosine(qTokens, allSecTokens, idfMap);
+        const topicScore = weightedCosine(qTopicTokens, tokenize(sec.heading + ' ' + sec.body, true), idfMap);
+
+        let intentBoost = 0;
+        if (intentRule) {
+          const hitCount = intentRule.docSignals.filter(sig => fullSecText.includes(sig)).length;
+          const headingHit = intentRule.docSignals.some(sig => (sec.heading || '').toLowerCase().includes(sig));
+          if (headingHit) intentBoost += 0.34;
+          else if (hitCount > 0) intentBoost += Math.min(0.24, hitCount * 0.12);
+        }
+
+        const totalScore = (lexicalScore * 0.65) + (topicScore * 0.35) + (topicScore > 0.05 ? intentBoost : 0);
+        if (totalScore > bestTotalScore) {
+          bestTotalScore = totalScore;
+          bestLexicalScore = Math.max(lexicalScore, topicScore);
+          bestSec = sec;
+        }
+      });
+
+      const inScope = bestSec !== null && bestLexicalScore >= 0.11;
+      let finalAnswer = bestSec ? bestSec.body : '';
+
+      if (inScope && finalAnswer.length > 360) {
+        const sentences = finalAnswer.split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 10);
+        if (sentences.length > 2) {
+          const scoredSent = sentences.map((sent, idx) => {
+            const sTok = tokenize(sent, false);
+            let sc = weightedCosine(qTokens, sTok, idfMap);
+            if (intentRule && intentRule.docSignals.some(sig => sent.toLowerCase().includes(sig))) sc += 0.25;
+            return { sent, idx, sc };
+          });
+          scoredSent.sort((a, b) => b.sc - a.sc);
+          const top2 = scoredSent.slice(0, 2).sort((a, b) => a.idx - b.idx);
+          finalAnswer = top2.map(x => x.sent).join(' ');
+        }
+      }
+
+      return {
+        intent: intentObj.key,
+        intentLabel: intentObj.label,
+        matchedChunk: finalAnswer,
+        matchedHeading: bestSec ? bestSec.heading : '',
+        matchedPageNum: bestSec ? bestSec.pageNum : null,
+        score: bestTotalScore,
+        inScope
+      };
+    }
+
+    function clusterInScopeQuestions() {
+      const valid = appState.questions.filter(q => q.inScope);
+      const idfMap = computeIdfMap(appState.sections || []);
+      const clusters = [];
+
+      valid.forEach(q => {
+        const qTopicTokens = tokenize(q.text, true);
+        let placed = false;
+
+        for (let c of clusters) {
+          const sameIntent = (c.intent === q.intent);
+          const compatibleUmum = (c.intent === 'UMUM' || q.intent === 'UMUM');
+
+          if (!sameIntent && !compatibleUmum) continue;
+
+          const repTopicTokens = tokenize(c.representative, true);
+          const topicSim = weightedCosine(qTopicTokens, repTopicTokens, idfMap);
+
+          if (sameIntent && topicSim >= 0.45) {
+            c.items.push(q);
+            placed = true;
+            break;
+          } else if (compatibleUmum && topicSim >= 0.72 && c.answer === q.matchedChunk) {
+            c.items.push(q);
+            placed = true;
+            break;
+          }
+        }
+
+        if (!placed) {
+          clusters.push({
+            intent: q.intent,
+            intentLabel: q.intentLabel,
+            representative: q.text,
+            answer: q.matchedChunk,
+            heading: q.matchedHeading,
+            pageNum: q.matchedPageNum,
+            items: [q]
+          });
+        }
+      });
+
+      clusters.sort((a, b) => b.items.length - a.items.length);
+      return clusters;
+    }
+
+    // ==================== DYNAMIC KID IMAGINATION GENERATOR ====================
+    function buildImaginationStory(cluster) {
+      const combined = (cluster.representative + ' ' + cluster.answer + ' ' + appState.topic).toLowerCase();
+      const intent = cluster.intent;
+
+      if (combined.includes('fotosintesis') || combined.includes('klorofil') || combined.includes('stomata')) {
+        if (intent === 'DEFINISI') {
+          return 'Bayangkan kalau kalian adalah pohon mangga yang sedang bersantai di halaman sekolah! Saat perutmu lapar di siang hari, kamu tidak perlu pergi ke kantin. Cukup bentangkan daunmu di bawah sinar matahari yang hangat, minum air lewat akar, lalu "tring!" makanan langsung jadi sendiri di dapur daunmu. Hebat sekali ya tumbuhan!';
+        }
+        if (intent === 'CONTOH') {
+          return 'Bayangkan kalian sedang berjalan-jalan di taman sekolah sambil membawa kaca pembesar ajaib! Lihat pohon mangga, bunga matahari, bayam, dan rumput hijau di sekeliling kita—semuanya diam-diam sedang bekerja memasak makanannya sendiri dan memberi kita udara segar setiap pagi!';
+        }
+        if (intent === 'FUNGSI' || combined.includes('klorofil')) {
+          return 'Bayangkan daun tumbuhan punya ribuan panel surya mini berwarna hijau bernama klorofil! Setiap kali sinar matahari menyentuh daun, panel surya hijau ini langsung menangkap energinya seperti baterai super supaya tumbuhan kuat bertumbuh tinggi!';
+        }
+        if (intent === 'HASIL' || combined.includes('oksigen')) {
+          return 'Bayangkan setiap daun hijau di sekitar kita adalah pabrik kecil ramah lingkungan! Setelah selesai memasak gula untuk energinya sendiri, tumbuhan membagikan hadiah berupa gas oksigen segar ke udara supaya kita semua bisa bernapas lega!';
+        }
+        if (intent === 'PROSES' || combined.includes('akar') || combined.includes('stomata')) {
+          return 'Bayangkan di dalam tubuh tumbuhan ada lift air super cepat! Akar menyedot air dari tanah seperti sedotan, batang mengantarkannya naik ke atas, lalu daun membuka jendela mungil bernama stomata untuk menghirup udara. Semua bekerja sama seperti satu tim yang kompak!';
+        }
+        if (intent === 'SEBAB' || combined.includes('tanpa cahaya') || combined.includes('layu')) {
+          return 'Bayangkan kalau dapur di rumah tidak ada kompor dan lampunya padam seharian—tentu susah memasak kan? Begitu juga tumbuhan! Tanpa cahaya matahari, dapur daunnya tidak bisa memasak makanan sehingga daunnya bisa menguning dan lemas.';
+        }
+      }
+
+      const keywords = tokenize(cluster.representative + ' ' + (cluster.heading || ''), true);
+      const mainKeyword = keywords[0] ? keywords[0] : (appState.topic.split(' ')[0] || 'pelajaran ini');
+
+      if (intent === 'DEFINISI') {
+        return `Bayangkan kalau kalian menjadi penjelajah cilik yang baru pertama kali menemukan dunia "${mainKeyword}"! Dengan mengenal artinya dari catatan kita tadi, sekarang kalian sudah punya peta rahasia untuk memahami cara kerjanya di kehidupan sehari-hari!`;
+      }
+      if (intent === 'CONTOH') {
+        return `Bayangkan kalian sedang bermain berburu harta karun di sekitar rumah dan sekolah! Coba tengok sekeliling kalian—contoh-contoh tentang "${mainKeyword}" dari materi tadi ternyata ada dekat sekali dengan kehidupan kita sehari-hari lho!`;
+      }
+      if (intent === 'PROSES') {
+        return `Bayangkan kalian masuk ke dalam mesin waktu mini dan melihat langkah demi langkah proses "${mainKeyword}" terjadi tepat di depan mata kalian! Setiap tahap saling membantu seperti potongan puzzle yang menyatu dengan sempurna!`;
+      }
+      if (intent === 'FUNGSI') {
+        return `Bayangkan kalau kalian adalah pahlawan super yang punya alat ajaib bernama "${mainKeyword}"! Alat ini punya tugas penting banget—kalau tidak ada fungsinya, tentu banyak hal di sekitar kita tidak akan berjalan semudah sekarang!`;
+      }
+      if (intent === 'SEBAB') {
+        return `Bayangkan kalian menjadi detektif pintar dengan kaca pembesar! Setiap kejadian pasti ada alasannya, dan lewat materi tentang "${mainKeyword}" ini, kalian baru saja memecahkan rahasia mengapa hal tersebut bisa terjadi!`;
+      }
+      return `Bayangkan kalau kalian menceritakan kisah seru tentang "${mainKeyword}" ini kepada teman atau orang tua di rumah! Dengan memahami poin pentingnya tadi, kalian pasti bisa menjelaskannya seperti ilmuwan cilik yang hebat!`;
+    }
+
+    // ==================== SMART LAYOUT-AWARE PDF & PPTX PARSER ====================
+    function switchSourceTab(tab) {
+      ['teks', 'pdf', 'pptx'].forEach(t => {
+        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+        document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+      });
+    }
+
+    async function loadPdfDocumentSafe(arrayBuffer) {
+      if (typeof pdfjsLib === 'undefined') throw new Error('Library PDF.js belum termuat.');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      try {
+        return await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      } catch (workerErr) {
+        return await pdfjsLib.getDocument({ data: arrayBuffer, disableWorker: true }).promise;
+      }
+    }
+
+    function parsePageLinesIntoSections(items, pageNum) {
+      const lineMap = [];
+      let fontHeights = [];
+
+      items.forEach(item => {
+        const str = (item.str || '').replace(/\s+/g, ' ');
+        if (!str.trim()) return;
+        const y = Math.round(item.transform[5]);
+        const x = Math.round(item.transform[4]);
+        const h = Math.abs(item.height || item.transform[0] || 12);
+        fontHeights.push(h);
+
+        let line = lineMap.find(l => Math.abs(l.y - y) <= Math.max(4, h * 0.45));
+        if (!line) {
+          line = { y, maxH: h, items: [] };
+          lineMap.push(line);
+        }
+        line.maxH = Math.max(line.maxH, h);
+        line.items.push({ x, str, h });
+      });
+
+      lineMap.sort((a, b) => b.y - a.y);
+      const lines = lineMap.map(l => {
+        l.items.sort((a, b) => a.x - b.x);
+        const text = l.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+        return { y: l.y, h: l.maxH, text };
+      }).filter(l => l.text.length > 0 && !/^\d+$/.test(l.text));
+
+      if (!lines.length) return [];
+
+      fontHeights.sort((a, b) => a - b);
+      const medianH = fontHeights[Math.floor(fontHeights.length / 2)] || 12;
+
+      const sections = [];
+      let currentHeading = `Halaman ${pageNum}`;
+      let buffer = [];
+
+      const flushBuffer = () => {
+        if (!buffer.length) return;
+        let combined = buffer.join(' ').replace(/-\s+/g, '').replace(/\s+/g, ' ').trim();
+        if (combined.length >= 18) {
+          sections.push({
+            id: `pdf-p${pageNum}-s${sections.length + 1}`,
+            heading: currentHeading,
+            pageNum,
+            body: combined
+          });
+        }
+        buffer = [];
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const prev = i > 0 ? lines[i - 1] : null;
+        const yGap = prev ? Math.abs(prev.y - line.y) : 0;
+
+        const isHeading = (line.h >= medianH * 1.18 && line.text.length <= 90) ||
+                          (/^(bab|bagian|subbab|\d+\.\s+[A-Z]|[A-Z]\.\s+[A-Z])/.test(line.text) && line.text.length <= 85);
+        const isBullet = /^([•●▪◦\-–*]|\d+\)|\([a-z0-9]\))\s+/.test(line.text);
+        const isParagraphBreak = prev && yGap > Math.max(18, medianH * 1.75);
+
+        if (isHeading) {
+          flushBuffer();
+          currentHeading = line.text;
+        } else if (isParagraphBreak && buffer.join(' ').length > 100) {
+          flushBuffer();
+          buffer.push(line.text);
+        } else if (isBullet && buffer.join(' ').length > 140) {
+          flushBuffer();
+          buffer.push(line.text);
+        } else {
+          buffer.push(line.text);
+        }
+      }
+      flushBuffer();
+
+      if (!sections.length && lines.length) {
+        sections.push({
+          id: `pdf-p${pageNum}-s1`,
+          heading: `Halaman ${pageNum}`,
+          pageNum,
+          body: lines.map(l => l.text).join(' ')
+        });
+      }
+      return sections;
+    }
+
+    async function renderPdfPageThumbnail(page) {
+      try {
+        const viewportRaw = page.getViewport({ scale: 1 });
+        const targetWidth = 340;
+        const scale = Math.min(1.2, targetWidth / viewportRaw.width);
+        const viewport = page.getViewport({ scale });
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        return canvas.toDataURL('image/jpeg', 0.68);
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function handlePdfUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('uploadStatus');
+      statusEl.textContent = '⏳ Membaca struktur halaman & merender preview PDF asli...';
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await loadPdfDocumentSafe(arrayBuffer);
+
+        const allSections = [];
+        const pdfPages = [];
+        const maxPreviewPages = Math.min(pdf.numPages, 25);
+
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const pageSections = parsePageLinesIntoSections(content.items, p);
+          allSections.push(...pageSections);
+
+          const thumb = (p <= maxPreviewPages) ? await renderPdfPageThumbnail(page) : '';
+          pdfPages.push({
+            pageNum: p,
+            title: pageSections[0] ? pageSections[0].heading : `Halaman ${p}`,
+            snippet: pageSections[0] ? pageSections[0].body.slice(0, 95) : '',
+            thumb
+          });
+        }
+
+        if (!allSections.length) {
+          throw new Error('Tidak ada teks terbaca (PDF kemungkinan berupa hasil scan gambar tanpa teks).');
+        }
+
+        appState.sourceType = 'pdf';
+        appState.sourceFileName = file.name;
+        appState.topic = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
+        appState.sections = allSections;
+        appState.pdfPages = pdfPages;
+        appState.materialText = allSections.map(s => `[Hal ${s.pageNum} — ${s.heading}]\n${s.body}`).join('\n\n');
+        appState.questions = appState.questions.map(q => ({ ...q, ...matchQuestionToMaterial(q.text) }));
+
+        document.getElementById('topicInput').value = appState.topic;
+        document.getElementById('materialTextarea').value = appState.materialText;
+        statusEl.textContent = `✅ PDF "${file.name}" terbaca terstruktur: ${pdf.numPages} halaman, ${allSections.length} bagian materi siap ditanyakan!`;
+
+        broadcastState();
+        renderGuruView();
+      } catch (err) {
+        statusEl.textContent = '⚠️ Gagal membaca PDF: ' + err.message;
+      }
+    }
+
+    async function handlePptxUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('uploadStatus');
+      statusEl.textContent = '⏳ Membaca struktur slide PowerPoint (.pptx)...';
+
+      try {
+        if (typeof JSZip === 'undefined') throw new Error('Library JSZip belum termuat.');
+        const zip = await JSZip.loadAsync(file);
+        const slideFiles = Object.keys(zip.files)
+          .filter(name => /^ppt\/slides\/slide\d+\.xml$/.test(name))
+          .sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]));
+
+        const allSections = [];
+        for (let idx = 0; idx < slideFiles.length; idx++) {
+          const xmlText = await zip.files[slideFiles[idx]].async('text');
+          const paras = [...xmlText.matchAll(/<a:p\b[^>]*>([\s\S]*?)<\/a:p>/g)]
+            .map(m => [...m[1].matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g)].map(t => t[1]).join('').trim())
+            .filter(t => t.length > 0);
+
+          if (paras.length) {
+            const heading = paras[0].length <= 90 ? paras[0] : `Slide ${idx + 1}`;
+            const body = paras.length > 1 ? paras.slice(1).join('. ') : paras[0];
+            allSections.push({
+              id: `pptx-s${idx + 1}`,
+              heading,
+              pageNum: idx + 1,
+              body
+            });
+          }
+        }
+
+        if (!allSections.length) throw new Error('Tidak ada teks ditemukan di slide PPTX.');
+
+        appState.sourceType = 'pptx';
+        appState.sourceFileName = file.name;
+        appState.topic = file.name.replace(/\.pptx$/i, '').replace(/[_-]+/g, ' ');
+        appState.sections = allSections;
+        appState.pdfPages = [];
+        appState.materialText = allSections.map(s => `[Slide ${s.pageNum} — ${s.heading}]\n${s.body}`).join('\n\n');
+        appState.questions = appState.questions.map(q => ({ ...q, ...matchQuestionToMaterial(q.text) }));
+
+        document.getElementById('topicInput').value = appState.topic;
+        document.getElementById('materialTextarea').value = appState.materialText;
+        statusEl.textContent = `✅ PPTX "${file.name}" terbaca rapi: ${allSections.length} slide terstruktur!`;
+
+        broadcastState();
+        renderGuruView();
+      } catch (err) {
+        statusEl.textContent = '⚠️ Gagal membaca PPTX: ' + err.message;
+      }
+    }
+
+    function saveManualMaterial() {
+      appState.topic = document.getElementById('topicInput').value.trim() || 'Materi Pelajaran';
+      const raw = document.getElementById('materialTextarea').value.trim();
+      appState.materialText = raw;
+
+      const blocks = raw.split(/\n\s*\n+/).map(b => b.trim()).filter(b => b.length > 12);
+      const parsedSections = blocks.map((block, idx) => {
+        const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+        let pageNum = null;
+        let heading = `Bagian ${idx + 1}`;
+        let body = block;
+
+        if (lines.length >= 2) {
+          const m = lines[0].match(/^\[(Hal|Slide)\s+(\d+)\s+[—-]\s+(.*)\]$/i);
+          if (m) {
+            pageNum = parseInt(m[2], 10);
+            heading = m[3];
+            body = lines.slice(1).join(' ');
+          } else if (lines[0].length <= 85) {
+            heading = lines[0];
+            body = lines.slice(1).join(' ');
+          }
+        }
+        return { id: `sec-${idx + 1}`, heading, pageNum, body };
+      });
+
+      if (parsedSections.length) {
+        appState.sections = parsedSections;
+      }
+      appState.questions = appState.questions.map(q => ({ ...q, ...matchQuestionToMaterial(q.text) }));
+      document.getElementById('uploadStatus').textContent = `✅ ${appState.sections.length} bagian materi berhasil diindeks ke otak SIBARO!`;
+      broadcastState();
+      renderGuruView();
+    }
+
+    // ==================== GURU & ROBOT FLOW COMMANDS ====================
+    function changeVoicePreset(presetKey) {
+      if (!VOICE_PRESETS[presetKey]) return;
+      appState.voicePreset = presetKey;
+      broadcastState();
+      markVoiceUnlocked();
+      playSfx('pop');
+      speakIndonesian('Halo! Ini suara Sibaro yang baru, siap menemani belajar!', null, { sfx: null });
+    }
+
+    function commandStartRoaming() {
+      clearTimeout(ttsFallbackTimer);
+      clearTimeout(confirmAutoTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      lastSpokenKey = '';
+      appState.robotMode = 'greeting';
+      appState.greetingNonce = (appState.greetingNonce || 0) + 1;
+      broadcastState();
+      renderCurrentView();
+    }
+
+    function commandReturnStandby() {
+      if (recognition && isRecognizing) { try { recognition.abort(); } catch (e) {} }
+      isRecognizing = false;
+      clearTimeout(ttsFallbackTimer);
+      clearTimeout(confirmAutoTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      lastSpokenKey = '';
+      appState.robotMode = 'standby';
+      broadcastState();
+      renderCurrentView();
+    }
+
+    function selectDesk(deskId) {
+      appState.currentDesk = deskId;
+      if (appState.robotMode !== 'standby' && appState.robotMode !== 'ppt') {
+        clearTimeout(confirmAutoTimer);
+        appState.robotMode = 'greeting';
+        appState.greetingNonce = (appState.greetingNonce || 0) + 1;
+        lastSpokenKey = '';
+      }
+      broadcastState();
+      renderCurrentView();
+    }
+
+    function advanceToNextDesk() {
+      const idx = DESKS.findIndex(d => d.id === appState.currentDesk);
+      appState.currentDesk = DESKS[(idx + 1) % DESKS.length].id;
+    }
+
+    function addStudentQuestion(text, customDesk = null) {
+      const cleanText = text.trim();
+      if (!cleanText) return null;
+      const desk = customDesk || appState.currentDesk;
+      const evaluation = matchQuestionToMaterial(cleanText);
+
+      const qObj = {
+        id: Date.now() + Math.random(),
+        desk,
+        text: cleanText,
+        ...evaluation
+      };
+      appState.questions.push(qObj);
+      appState.deskStatus[desk] = 'asked';
+      advanceToNextDesk();
+      broadcastState();
+      return qObj;
+    }
+
+    function loadSampleQuestions() {
+      appState.questions = [];
+      appState.deskStatus = { B2: 'ok' };
+      const samples = [
+        { desk: 'A1', text: 'Apa itu fotosintesis?' },
+        { desk: 'A2', text: 'Contoh dari foto sintesis apa ya?' },
+        { desk: 'B1', text: 'Pengertian fotosintesis itu apa sih?' },
+        { desk: 'C2', text: 'Apa hasil dari fotosintesis tumbuhan?' },
+        { desk: 'C4', text: 'Kemarin aku lihat kucing lucu di depan gerbang sekolah' }
+      ];
+      samples.forEach(s => addStudentQuestion(s.text, s.desk));
+      appState.robotMode = 'greeting';
+      appState.greetingNonce = (appState.greetingNonce || 0) + 1;
+      broadcastState();
+      renderCurrentView();
+    }
+
+    function goNextGreetingNow() {
+      clearTimeout(ttsFallbackTimer);
+      clearTimeout(confirmAutoTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (appState.robotMode === 'confirm') {
+        appState.robotMode = 'greeting';
+        appState.greetingNonce = (appState.greetingNonce || 0) + 1;
+        lastSpokenKey = '';
+        broadcastState();
+        renderCurrentView();
+      }
+    }
+
+    function finishAskingAndStartPresentation() {
+      clearTimeout(confirmAutoTimer);
+      if (recognition && isRecognizing) { try { recognition.stop(); } catch (e) {} }
+      isRecognizing = false;
+
+      const typedVal = document.getElementById('textFallbackInput') ? document.getElementById('textFallbackInput').value.trim() : '';
+      const pendingQuestion = (appState.liveTranscript || '').trim() || typedVal;
+      if (pendingQuestion) {
+        addStudentQuestion(pendingQuestion);
+        appState.liveTranscript = '';
+        appState.micNotice = '';
+        if (document.getElementById('textFallbackInput')) document.getElementById('textFallbackInput').value = '';
+      }
+
+      const clusters = clusterInScopeQuestions();
+      if (clusters.length === 0) {
+        const parkedCount = appState.questions.filter(q => !q.inScope).length;
+        appState.robotMode = 'confirm';
+        appState.confirmNonce = (appState.confirmNonce || 0) + 1;
+        if (parkedCount > 0) {
+          appState.confirmType = 'calm';
+          appState.confirmMessage = `Ada ${parkedCount} pertanyaan menarik di luar materi yang sudah SIBARO simpan baik-baik di Parkir Pertanyaan ya. Nanti Ibu atau Bapak Guru yang bantu jawab setelah sesi ini! 🌿`;
+          appState.confirmSpeech = `Ada ${parkedCount} pertanyaan menarik di luar materi yang sudah Sibaro simpan baik-baik di Parkir Pertanyaan ya. Nanti Ibu atau Bapak Guru yang bantu jawab setelah sesi ini.`;
+        } else {
+          appState.confirmType = 'info';
+          appState.confirmMessage = 'Belum ada pertanyaan materi yang masuk nih! Yuk ajukan pertanyaan dulu atau tekan "Uji Contoh Pertanyaan" di Dasbor Guru 😊';
+          appState.confirmSpeech = 'Belum ada pertanyaan materi yang masuk nih! Yuk ajukan pertanyaan dulu bersama Sibaro!';
+        }
+        lastSpokenKey = '';
+        broadcastState();
+        renderCurrentView();
+        return;
+      }
+
+      lastSpokenKey = '';
+      appState.pptQueue = clusters;
+      appState.pptClusterIndex = 0;
+      appState.pptSlideStep = 1;
+      appState.robotMode = 'ppt';
+      broadcastState();
+      renderCurrentView();
+    }
+
+    function finishPresentationEarly() {
+      clearTimeout(ttsFallbackTimer);
+      clearTimeout(confirmAutoTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      lastSpokenKey = '';
+      appState.robotMode = 'finished';
+      broadcastState();
+      renderCurrentView();
+    }
+
+    function resetAllSession() {
+      clearTimeout(ttsFallbackTimer);
+      clearTimeout(confirmAutoTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      lastSpokenKey = '';
+      appState.questions = [];
+      appState.deskStatus = {};
+      appState.currentDesk = 'A1';
+      appState.robotMode = 'standby';
+      appState.pptQueue = [];
+      broadcastState();
+      renderCurrentView();
+    }
+
+    // ==================== SPEECH RECOGNITION (MIC) ====================
+    let recognition = null;
+    let isRecognizing = false;
+    let confirmAutoTimer = null;
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRec();
+      recognition.lang = 'id-ID';
+      recognition.interimResults = true;
+      recognition.continuous = true;
+
+      recognition.onstart = () => { isRecognizing = true; };
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        appState.liveTranscript = transcript;
+        renderRobotView();
+      };
+      recognition.onerror = (event) => {
+        isRecognizing = false;
+        if (appState.robotMode === 'listening') {
+          appState.micNotice = '⚠️ Mikrofon terkendala (' + event.error + '). Kamu juga bisa ketik di kotak bawah ya.';
+          renderRobotView();
+        }
+      };
+      recognition.onend = () => { isRecognizing = false; };
+    }
+
+    function triggerWhisperButton() {
+      markVoiceUnlocked();
+      clearTimeout(ttsFallbackTimer);
+      clearTimeout(confirmAutoTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+      if (appState.robotMode === 'standby') {
+        commandStartRoaming();
+        return;
+      }
+
+      if (appState.robotMode !== 'listening') {
+        playSfx('pop');
+        appState.robotMode = 'listening';
+        appState.liveTranscript = '';
+        appState.micNotice = '';
+        broadcastState();
+        renderRobotView();
+
+        if (recognition) {
+          try { recognition.start(); } catch (e) {
+            appState.micNotice = '⚠️ Mikrofon sudah aktif atau butuh izin browser.';
+            renderRobotView();
+          }
+        }
+      } else {
+        finishSingleStudentQuestion();
+      }
+    }
+
+    function finishSingleStudentQuestion() {
+      if (recognition && isRecognizing) { try { recognition.stop(); } catch (e) {} }
+      isRecognizing = false;
+
+      const typedVal = document.getElementById('textFallbackInput') ? document.getElementById('textFallbackInput').value.trim() : '';
+      const finalQuestion = appState.liveTranscript.trim() || typedVal;
+      if (typedVal && document.getElementById('textFallbackInput')) document.getElementById('textFallbackInput').value = '';
+
+      if (finalQuestion) {
+        finalizeWhisper(finalQuestion);
+      } else {
+        appState.robotMode = 'greeting';
+        broadcastState();
+        renderRobotView();
+      }
+    }
+
+    function finalizeWhisper(questionText) {
+      const qObj = addStudentQuestion(questionText);
+      appState.liveTranscript = '';
+      appState.micNotice = '';
+      appState.robotMode = 'confirm';
+      appState.confirmNonce = (appState.confirmNonce || 0) + 1;
+      lastSpokenKey = '';
+
+      if (qObj && !qObj.inScope) {
+        // KALIMAT TENANG UNTUK PERTANYAAN DI LUAR MATERI
+        appState.confirmType = 'calm';
+        appState.confirmMessage = `“${questionText}” — ${CALM_OUT_OF_SCOPE_TEXT} 🌿`;
+        appState.confirmSpeech = CALM_OUT_OF_SCOPE_TEXT;
+      } else {
+        appState.confirmType = 'happy';
+        appState.confirmMessage = `Hore! Pertanyaanmu “${questionText}” sudah SIBARO catat! Sekarang SIBARO jalan ke meja berikutnya ya!`;
+        appState.confirmSpeech = 'Hore! Pertanyaanmu sudah Sibaro catat! Sekarang Sibaro jalan ke meja berikutnya ya!';
+      }
+
+      broadcastState();
+      renderRobotView();
+    }
+
+    function triggerOkButton() {
+      markVoiceUnlocked();
+      clearTimeout(confirmAutoTimer);
+      if (recognition && isRecognizing) { try { recognition.abort(); } catch (e) {} }
+      isRecognizing = false;
+      appState.deskStatus[appState.currentDesk] = 'ok';
+      advanceToNextDesk();
+      appState.robotMode = 'confirm';
+      appState.confirmNonce = (appState.confirmNonce || 0) + 1;
+      appState.confirmType = 'info';
+      appState.confirmMessage = 'Oke, terima kasih ya! SIBARO lanjut menyapa teman di meja berikutnya 👍';
+      appState.confirmSpeech = 'Oke, terima kasih ya! Sibaro lanjut menyapa teman di meja berikutnya!';
+      lastSpokenKey = '';
+      broadcastState();
+      renderRobotView();
+    }
+
+    function triggerCancelButton() {
+      clearTimeout(confirmAutoTimer);
+      if (recognition && isRecognizing) { try { recognition.abort(); } catch (e) {} }
+      isRecognizing = false;
+      clearTimeout(ttsFallbackTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      appState.liveTranscript = '';
+      appState.micNotice = '';
+      appState.robotMode = 'greeting';
+      broadcastState();
+      renderRobotView();
+    }
+
+    function submitFallbackText() {
+      markVoiceUnlocked();
+      const inp = document.getElementById('textFallbackInput');
+      if (!inp.value.trim()) return;
+      if (recognition && isRecognizing) { try { recognition.abort(); } catch (e) {} }
+      isRecognizing = false;
+      const txt = inp.value.trim();
+      inp.value = '';
+      finalizeWhisper(txt);
+    }
+
+    // ==================== CHILD-LIKE TTS & PRESENTATION NAVIGATION ====================
+    let availableVoices = [];
+    let ttsFallbackTimer = null;
+    let lastSpokenKey = '';
+    let currentSpeechText = '';
+    let currentSpeechOpts = {};
+    let voiceUnlocked = false;
+
+    function loadVoices() {
+      if ('speechSynthesis' in window) availableVoices = window.speechSynthesis.getVoices();
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function pickBestIndonesianVoice() {
+      loadVoices();
+      const idVoices = availableVoices.filter(v =>
+        v.lang.toLowerCase().startsWith('id') ||
+        v.lang.toLowerCase().startsWith('in') ||
+        v.name.toLowerCase().includes('indonesia')
+      );
+      if (!idVoices.length) return null;
+      // Prioritaskan suara perempuan yang paling halus saat dinaikkan pitch-nya menjadi suara anak-anak
+      idVoices.sort((a, b) => {
+        const score = v => {
+          const n = v.name.toLowerCase();
+          if (n.includes('gadis')) return 4;
+          if (n.includes('google')) return 3;
+          if (n.includes('damayanti')) return 2;
+          return 1;
+        };
+        return score(b) - score(a);
+      });
+      return idVoices[0];
+    }
+
+    function markVoiceUnlocked() {
+      voiceUnlocked = true;
+      const badge = document.getElementById('voiceStatusBadge');
+      if (badge) {
+        const p = VOICE_PRESETS[appState.voicePreset] || VOICE_PRESETS.imut;
+        badge.style.background = '#dcfce7';
+        badge.style.color = '#15803d';
+        badge.textContent = `🔊 ${p.label} Aktif!`;
+      }
+    }
+
+    function unlockAndTestVoice() {
+      markVoiceUnlocked();
+      speakIndonesian('Halo teman-teman! Aku Sibaro, sahabat belajarmu! Suara anak-anak Sibaro sudah aktif dan siap membantu!', null, { sfx: 'fanfare' });
+    }
+
+    function handleBellyClick() {
+      if (!voiceUnlocked && currentSpeechText && (appState.robotMode === 'ppt' || appState.robotMode === 'greeting' || appState.robotMode === 'confirm')) {
+        markVoiceUnlocked();
+        replayCurrentVoice();
+      }
+    }
+
+    function replayCurrentVoice() {
+      markVoiceUnlocked();
+      if (currentSpeechText) speakIndonesian(currentSpeechText, null, currentSpeechOpts);
+    }
+
+    function speakIndonesian(text, onEndCallback = null, opts = {}) {
+      currentSpeechText = text;
+      currentSpeechOpts = opts || {};
+      clearTimeout(ttsFallbackTimer);
+
+      if (opts && opts.sfx) playSfx(opts.sfx);
+
+      const preset = VOICE_PRESETS[appState.voicePreset] || VOICE_PRESETS.imut;
+      const finalPitch = Math.min(2.0, Math.max(0.85, preset.pitch + (opts.pitchOffset || 0)));
+      const finalRate = Math.min(1.3, Math.max(0.78, preset.rate + (opts.rateOffset || 0)));
+
+      const estimatedMs = Math.max(4200, Math.round((text.length * 74) / finalRate));
+
+      if (!('speechSynthesis' in window)) {
+        if (onEndCallback) ttsFallbackTimer = setTimeout(onEndCallback, estimatedMs);
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.resume();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'id-ID';
+      const chosenVoice = pickBestIndonesianVoice();
+      if (chosenVoice) utter.voice = chosenVoice;
+      utter.rate = finalRate;
+      utter.pitch = finalPitch;
+
+      let finished = false;
+      const completeOnce = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(ttsFallbackTimer);
+        if (onEndCallback) onEndCallback();
+      };
+
+      utter.onstart = () => markVoiceUnlocked();
+      utter.onend = completeOnce;
+      utter.onerror = completeOnce;
+
+      ttsFallbackTimer = setTimeout(completeOnce, estimatedMs + 2200);
+      const startDelay = (opts && opts.sfx) ? 240 : 60;
+      setTimeout(() => { window.speechSynthesis.speak(utter); }, startDelay);
+    }
+
+    function advancePptFlow() {
+      markVoiceUnlocked();
+      clearTimeout(ttsFallbackTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+      if (appState.robotMode !== 'ppt') {
+        if (appState.robotMode === 'finished') commandReturnStandby();
+        return;
+      }
+      if (appState.pptSlideStep < 4) {
+        appState.pptSlideStep += 1;
+        broadcastState();
+        renderCurrentView();
+      } else if (appState.pptClusterIndex + 1 < appState.pptQueue.length) {
+        appState.pptClusterIndex += 1;
+        appState.pptSlideStep = 1;
+        broadcastState();
+        renderCurrentView();
+      } else {
+        appState.robotMode = 'finished';
+        broadcastState();
+        renderCurrentView();
+      }
+    }
+
+    function prevPptFlow() {
+      markVoiceUnlocked();
+      clearTimeout(ttsFallbackTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      lastSpokenKey = '';
+
+      if (appState.robotMode === 'finished') {
+        appState.robotMode = 'ppt';
+        appState.pptClusterIndex = Math.max(0, appState.pptQueue.length - 1);
+        appState.pptSlideStep = 4;
+      } else if (appState.pptSlideStep > 1) {
+        appState.pptSlideStep -= 1;
+      } else if (appState.pptClusterIndex > 0) {
+        appState.pptClusterIndex -= 1;
+        appState.pptSlideStep = 4;
+      }
+      broadcastState();
+      renderCurrentView();
+    }
+
+    // ==================== CARTOON SVG MASCOT & THEMATIC STAGE ILLUSTRATIONS ====================
+    function getSibaroMascotSvg(mood = 'idle', size = 148) {
+      // moods: 'idle' | 'happy' | 'calm' | 'listening' | 'star' | 'wizard'
+      let eyesSvg = `
+        <g class="sibaro-eye">
+          <circle cx="58" cy="68" r="8" fill="#0f172a"/>
+          <circle cx="61" cy="65" r="2.8" fill="#ffffff"/>
+          <circle cx="102" cy="68" r="8" fill="#0f172a"/>
+          <circle cx="105" cy="65" r="2.8" fill="#ffffff"/>
+        </g>
+      `;
+      let mouthSvg = `<path d="M 68 85 Q 80 96 92 85" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" fill="none"/>`;
+      let hatSvg = '';
+      let handWaveClass = (mood === 'happy' || mood === 'idle') ? 'sibaro-hand-wave' : '';
+      let faceFill = '#e0f2fe';
+
+      if (mood === 'happy') {
+        eyesSvg = `
+          <path d="M 49 70 Q 58 58 67 70" stroke="#0f172a" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M 93 70 Q 102 58 111 70" stroke="#0f172a" stroke-width="5" stroke-linecap="round" fill="none"/>
+        `;
+        mouthSvg = `<path d="M 66 83 Q 80 99 94 83 Z" fill="#fb7185" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>`;
+      } else if (mood === 'calm') {
+        faceFill = '#ccfbf1';
+        eyesSvg = `
+          <path d="M 50 69 Q 58 62 66 69" stroke="#0f766e" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          <path d="M 94 69 Q 102 62 110 69" stroke="#0f766e" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+        `;
+        mouthSvg = `<path d="M 69 85 Q 80 93 91 85" stroke="#0f766e" stroke-width="4.2" stroke-linecap="round" fill="none"/>`;
+        hatSvg = `<text x="115" y="34" font-size="22">🌿</text>`;
+      } else if (mood === 'listening') {
+        eyesSvg = `
+          <circle cx="58" cy="67" r="9.5" fill="#0f172a"/>
+          <circle cx="62" cy="63" r="3.2" fill="#38bdf8"/>
+          <circle cx="102" cy="67" r="9.5" fill="#0f172a"/>
+          <circle cx="106" cy="63" r="3.2" fill="#38bdf8"/>
+        `;
+        mouthSvg = `<circle cx="80" cy="87" r="6" fill="#fb7185" stroke="#0f172a" stroke-width="3"/>`;
+      } else if (mood === 'star') {
+        eyesSvg = `
+          <text x="48" y="75" font-size="22">⭐</text>
+          <text x="92" y="75" font-size="22">⭐</text>
+        `;
+        mouthSvg = `<path d="M 65 83 Q 80 100 95 83 Z" fill="#fb7185" stroke="#0f172a" stroke-width="3.5"/>`;
+      } else if (mood === 'wizard') {
+        hatSvg = `
+          <polygon points="80,2 44,34 116,34" fill="#9333ea" stroke="#581c87" stroke-width="3.5" stroke-linejoin="round"/>
+          <ellipse cx="80" cy="34" rx="44" ry="8" fill="#a855f7" stroke="#581c87" stroke-width="3"/>
+          <text x="72" y="26" font-size="14">✨</text>
+        `;
+      }
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 160 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="80" y1="30" x2="80" y2="14" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="80" cy="12" r="8" fill="#fde047" stroke="#eab308" stroke-width="3" class="antenna-glow"/>
+          <rect x="16" y="56" width="14" height="32" rx="7" fill="#38bdf8" stroke="#0284c7" stroke-width="3.5"/>
+          <rect x="130" y="56" width="14" height="32" rx="7" fill="#38bdf8" stroke="#0284c7" stroke-width="3.5"/>
+          <g class="${handWaveClass}">
+            <ellipse cx="18" cy="112" rx="11" ry="16" transform="rotate(24 18 112)" fill="#7dd3fc" stroke="#0284c7" stroke-width="3.5"/>
+          </g>
+          <ellipse cx="142" cy="112" rx="11" ry="16" transform="rotate(-24 142 112)" fill="#7dd3fc" stroke="#0284c7" stroke-width="3.5"/>
+          <rect x="26" y="28" width="108" height="96" rx="44" fill="#ffffff" stroke="#38bdf8" stroke-width="5"/>
+          <rect x="38" y="42" width="84" height="68" rx="28" fill="${faceFill}" stroke="#bae6fd" stroke-width="3"/>
+          <ellipse cx="49" cy="82" rx="8" ry="5" fill="#fda4af" opacity="0.7"/>
+          <ellipse cx="111" cy="82" rx="8" ry="5" fill="#fda4af" opacity="0.7"/>
+          ${eyesSvg}
+          ${mouthSvg}
+          <rect x="58" y="128" width="44" height="16" rx="8" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/>
+          <circle cx="72" cy="136" r="3" fill="#fef08a"/>
+          <circle cx="80" cy="136" r="3" fill="#4ade80"/>
+          <circle cx="88" cy="136" r="3" fill="#fda4af"/>
+          ${hatSvg}
+        </svg>
+      `;
+    }
+
+    function getThematicStageVisual(cluster) {
+      if (cluster.pageNum && appState.sourceType === 'pdf') {
+        const pageObj = (appState.pdfPages || []).find(p => p.pageNum === cluster.pageNum);
+        if (pageObj && pageObj.thumb) {
+          return `
+            <div class="visual-stage-box" style="background: linear-gradient(180deg, #eff6ff, #f0f9ff);">
+              <div style="font-size: 0.78rem; font-weight: 800; color: #0369a1; margin-bottom: 6px; background: #dbeafe; padding: 4px 10px; border-radius: 999px;">
+                📄 Sumber PDF • Halaman ${cluster.pageNum}
+              </div>
+              <img class="pdf-slide-img" src="${pageObj.thumb}" alt="Halaman ${cluster.pageNum}" />
+              <div style="font-size: 0.74rem; font-weight: 700; color: #475569; margin-top: 6px;">${cluster.heading || appState.sourceFileName}</div>
+            </div>
+          `;
+        }
+      }
+
+      const txt = (cluster.representative + ' ' + cluster.answer + ' ' + appState.topic).toLowerCase();
+      if (txt.includes('fotosintesis') || txt.includes('daun') || txt.includes('klorofil') || txt.includes('tumbuhan')) {
+        return `
+          <div class="visual-stage-box">
+            <svg width="220" height="190" viewBox="0 0 220 190" xmlns="http://www.w3.org/2000/svg">
+              <g class="spin-slow" style="transform-origin: 48px 46px;">
+                <circle cx="48" cy="46" r="20" fill="#fde047" stroke="#eab308" stroke-width="3"/>
+                <line x1="48" y1="14" x2="48" y2="22" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                <line x1="48" y1="70" x2="48" y2="78" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                <line x1="16" y1="46" x2="24" y2="46" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                <line x1="72" y1="46" x2="80" y2="46" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                <line x1="25" y1="23" x2="31" y2="29" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                <line x1="65" y1="63" x2="71" y2="69" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                <line x1="71" y1="23" x2="65" y2="29" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                <line x1="31" y1="63" x2="25" y2="69" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <path d="M 72 64 Q 95 78 106 96" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
+              <ellipse cx="116" cy="168" rx="76" ry="18" fill="#b45309" opacity="0.28"/>
+              <g class="sway-leaf">
+                <path d="M 116 164 Q 116 125 116 92" stroke="#15803d" stroke-width="7" stroke-linecap="round"/>
+                <path d="M 116 124 Q 72 110 74 84 Q 106 86 116 124 Z" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+                <path d="M 116 112 Q 164 98 162 72 Q 128 74 116 112 Z" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+                <circle cx="116" cy="78" r="14" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+              </g>
+              <g class="bubble-rise">
+                <circle cx="168" cy="54" r="13" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+                <text x="159" y="59" font-size="11" font-weight="800" fill="#0369a1">O₂</text>
+              </g>
+              <g class="bubble-rise" style="animation-delay: -1.2s;">
+                <circle cx="144" cy="40" r="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+                <text x="137" y="44" font-size="9" font-weight="800" fill="#0369a1">O₂</text>
+              </g>
+              <text x="14" y="182" font-size="11" font-weight="800" fill="#0369a1">💧 Air</text>
+              <text x="150" y="182" font-size="11" font-weight="800" fill="#15803d">🌿 Klorofil</text>
+            </svg>
+            <div style="font-size: 0.78rem; font-weight: 800; color: #15803d;">Animasi Dapur Daun Tumbuhan ☀️🌿</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="visual-stage-box" style="background: linear-gradient(180deg, #eff6ff, #fef9c3);">
+          ${getSibaroMascotSvg('star', 135)}
+          <div style="font-size: 0.85rem; font-weight: 800; color: #1d4ed8; margin-top: 6px; background: #fff; padding: 5px 12px; border-radius: 999px; border: 2px solid #bfdbfe;">
+            📚 ${cluster.heading || 'Catatan Guru'}
+          </div>
+          ${cluster.pageNum ? `<div style="font-size: 0.75rem; font-weight: 700; color: #64748b; margin-top: 4px;">Halaman / Slide ${cluster.pageNum}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function highlightKeywordsAnimated(answerText, questionText) {
+      const qTokens = new Set(tokenize(questionText, false));
+      const sentences = answerText.split(/(?<=[.!?])\s+/);
+      return sentences.map((sent, sIdx) => {
+        const highlightedSent = sent.split(/\s+/).map(word => {
+          const clean = stemWord(word.toLowerCase().replace(/[^a-z0-9]/g, ''));
+          if (clean.length > 3 && qTokens.has(clean)) {
+            return `<span class="kw-highlight">${word}</span>`;
+          }
+          return word;
+        }).join(' ');
+        return `<span class="sentence-reveal" style="animation-delay: ${sIdx * 0.45}s;">${highlightedSent} </span>`;
+      }).join('');
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderGuruView() {
+      document.getElementById('topicInput').value = appState.topic;
+      if (document.activeElement !== document.getElementById('materialTextarea')) {
+        document.getElementById('materialTextarea').value = appState.materialText;
+      }
+      document.getElementById('chunkCountBadge').textContent = `${(appState.sections || []).length} Bagian Materi`;
+
+      const pdfStrip = document.getElementById('pdfPreviewStrip');
+      if (appState.sourceType === 'pdf' && appState.pdfPages && appState.pdfPages.length) {
+        pdfStrip.classList.remove('hidden');
+        pdfStrip.innerHTML = appState.pdfPages.map(p => `
+          <div class="pdf-page-card">
+            ${p.thumb ? `<img src="${p.thumb}" alt="Hal ${p.pageNum}" />` : `<div style="height:110px;display:flex;align-items:center;justify-content:center;background:#e0f2fe;border-radius:8px;font-weight:800;color:#0369a1;">Hal ${p.pageNum}</div>`}
+            <div class="pdf-page-meta">Halaman ${p.pageNum}</div>
+            <div class="pdf-page-snippet">${p.title || p.snippet}</div>
+          </div>
+        `).join('');
+      } else {
+        pdfStrip.classList.add('hidden');
+      }
+
+      const phaseBadge = document.getElementById('guruPhaseBadge');
+      const bannerTitle = document.getElementById('guruBannerTitle');
+      const bannerDesc = document.getElementById('guruBannerDesc');
+      const startRoamBtn = document.getElementById('guruStartRoamBtn');
+      const stopRoamBtn = document.getElementById('guruStopRoamBtn');
+      const startPresBtn = document.getElementById('guruStartPresBtn');
+      const nextBtn = document.getElementById('guruNextSlideBtn');
+      const finishBtn = document.getElementById('guruFinishPresBtn');
+
+      if (appState.robotMode === 'standby') {
+        phaseBadge.style.background = '#fef9c3'; phaseBadge.style.color = '#854d0e';
+        phaseBadge.innerHTML = `<span class="dot-pulse"></span> Mode IDLE (Siaga)`;
+        bannerTitle.textContent = '🤖 SIBARO sedang dalam Mode IDLE (Menunggu Perintah)';
+        bannerDesc.textContent = 'Materi sudah siap? Tekan tombol biru untuk memerintahkan SIBARO mulai berkeliling menyapa meja siswa.';
+        startRoamBtn.classList.remove('hidden');
+        stopRoamBtn.classList.add('hidden');
+        startPresBtn.classList.remove('hidden');
+        startPresBtn.textContent = '🎬 Selesai Tanya & Mulai Presentasi Animasi';
+        nextBtn.classList.add('hidden');
+        finishBtn.classList.add('hidden');
+      } else if (appState.robotMode === 'ppt') {
+        phaseBadge.style.background = '#f3e8ff'; phaseBadge.style.color = '#6b21a8';
+        phaseBadge.innerHTML = `<span class="dot-pulse"></span> Presentasi Animasi (Topik ${appState.pptClusterIndex + 1}/${appState.pptQueue.length})`;
+        bannerTitle.textContent = '🎬 SIBARO sedang Membawakan Presentasi Animasi di Depan Kelas!';
+        bannerDesc.textContent = 'Ibu/Bapak Guru bisa mengontrol pergantian babak presentasi dari sini atau dari layar SIBARO.';
+        startRoamBtn.classList.add('hidden');
+        stopRoamBtn.classList.remove('hidden');
+        startPresBtn.classList.add('hidden');
+        nextBtn.classList.remove('hidden');
+        finishBtn.classList.remove('hidden');
+      } else if (appState.robotMode === 'finished') {
+        phaseBadge.style.background = '#dcfce7'; phaseBadge.style.color = '#15803d';
+        phaseBadge.innerHTML = `✅ Presentasi Selesai`;
+        bannerTitle.textContent = '🎉 Sesi Presentasi Animasi Selesai!';
+        bannerDesc.textContent = 'Klik "Perintahkan SIBARO Keliling Kelas" jika ingin membuka sesi tanya lagi, atau kembalikan ke Mode IDLE.';
+        startRoamBtn.classList.remove('hidden');
+        stopRoamBtn.classList.remove('hidden');
+        startPresBtn.classList.remove('hidden');
+        startPresBtn.textContent = '🔁 Ulangi Presentasi Animasi';
+        nextBtn.classList.add('hidden');
+        finishBtn.classList.add('hidden');
+      } else {
+        phaseBadge.style.background = '#dcfce7'; phaseBadge.style.color = '#15803d';
+        phaseBadge.innerHTML = `<span class="dot-pulse"></span> Sedang Keliling — Meja ${appState.currentDesk}`;
+        bannerTitle.textContent = `🚀 SIBARO sedang Keliling Menyapa Siswa (Meja ${appState.currentDesk})`;
+        bannerDesc.textContent = 'Klik salah satu meja di denah untuk memindahkan SIBARO, atau klik tombol hijau saat sesi tanya selesai.';
+        startRoamBtn.classList.add('hidden');
+        stopRoamBtn.classList.remove('hidden');
+        startPresBtn.classList.remove('hidden');
+        startPresBtn.textContent = '🎬 Selesai Tanya & Mulai Presentasi Animasi';
+        nextBtn.classList.add('hidden');
+        finishBtn.classList.add('hidden');
+      }
+
+      const deskGrid = document.getElementById('deskGrid');
+      deskGrid.innerHTML = DESKS.map(d => {
+        const st = appState.deskStatus[d.id];
+        const isCurrent = appState.currentDesk === d.id && appState.robotMode !== 'standby';
+        let cls = 'desk-item';
+        if (isCurrent) cls += ' active-robot';
+        if (st === 'asked') cls += ' has-question';
+        else if (st === 'ok') cls += ' has-ok';
+
+        const icon = st === 'asked' ? '❓' : (st === 'ok' ? '👍' : '🪑');
+        return `
+          <div class="${cls}" onclick="selectDesk('${d.id}')">
+            <div class="desk-code">${icon} ${d.id}</div>
+            <div class="desk-student">${d.student}</div>
+          </div>
+        `;
+      }).join('');
+
+      const clusters = clusterInScopeQuestions();
+      const inScopeCount = appState.questions.filter(q => q.inScope).length;
+      document.getElementById('totalAskedBadge').textContent = `${inScopeCount} Pertanyaan (${clusters.length} Topik Berbeda)`;
+
+      const clusterList = document.getElementById('clusterList');
+      if (clusters.length === 0) {
+        clusterList.innerHTML = `
+          <div style="text-align: center; padding: 24px; color: #94a3b8; border: 2px dashed var(--border); border-radius: 16px;">
+            Belum ada pertanyaan sesuai materi yang masuk.
+          </div>
+        `;
+      } else {
+        clusterList.innerHTML = clusters.map((c, idx) => `
+          <div class="cluster-item">
+            <div class="cluster-top">
+              <strong style="font-size: 0.98rem; color: var(--navy);">#${idx + 1}: "${c.representative}"</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="intent-badge">${c.intentLabel}</span>
+                <span class="count-badge">${c.items.length} siswa</span>
+              </div>
+            </div>
+            <div style="font-size: 0.84rem; color: var(--slate); background: #fff; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); line-height:1.45;">
+              <b style="color:#0369a1;">${c.heading || 'Jawaban Materi'}${c.pageNum ? ` (Hal/Slide ${c.pageNum})` : ''}:</b> ${c.answer}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const parked = appState.questions.filter(q => !q.inScope);
+      document.getElementById('parkCountBadge').textContent = `${parked.length} Tersimpan`;
+      const parkList = document.getElementById('parkList');
+      if (parked.length === 0) {
+        parkList.innerHTML = `<div style="font-size: 0.85rem; color: #b45309; font-style: italic;">Belum ada pertanyaan di luar materi.</div>`;
+      } else {
+        parkList.innerHTML = parked.map(p => `
+          <div class="park-item">
+            <span>"${p.text}"</span>
+            <span style="font-size: 0.78rem; font-weight: 700; color: #b45309; background: #fef3c7; padding: 3px 8px; border-radius: 8px;">Meja ${p.desk}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderRobotView() {
+      const display = document.getElementById('bellyDisplay');
+      const inScopeCount = appState.questions.filter(q => q.inScope).length;
+      const parkedCount = appState.questions.filter(q => !q.inScope).length;
+      const currentDeskObj = DESKS.find(d => d.id === appState.currentDesk) || { id: appState.currentDesk, student: '' };
+
+      const presetSel = document.getElementById('voicePresetSelect');
+      if (presetSel && presetSel.value !== appState.voicePreset) {
+        presetSel.value = appState.voicePreset || 'imut';
+      }
+
+      const mode = appState.robotMode;
+      const isStandby = (mode === 'standby');
+      const isQaPhase = (mode === 'greeting' || mode === 'listening' || mode === 'confirm');
+      const isPptPhase = (mode === 'ppt');
+      const isFinished = (mode === 'finished');
+
+      const indicator = document.getElementById('robotDeskIndicator');
+      if (isStandby) indicator.textContent = 'Status: MODE IDLE (Siaga)';
+      else if (isPptPhase) indicator.textContent = `Mode: Presentasi Animasi`;
+      else if (isFinished) indicator.textContent = 'Status: Presentasi Selesai';
+      else indicator.textContent = `Di Meja ${appState.currentDesk} (${currentDeskObj.student})`;
+
+      document.getElementById('topStartRoamBtn').classList.toggle('hidden', !isStandby);
+      document.getElementById('btnDockStartRoam').classList.toggle('hidden', !isStandby);
+
+      document.getElementById('btnPhysicalWhisper').classList.toggle('hidden', !isQaPhase);
+      document.getElementById('btnPhysicalOk').classList.toggle('hidden', !isQaPhase);
+      document.getElementById('btnPhysicalCancel').classList.toggle('hidden', !isQaPhase);
+      document.getElementById('btnDockStartPres').classList.toggle('hidden', !isQaPhase);
+      document.getElementById('fallbackBox').classList.toggle('hidden', !isQaPhase);
+      document.getElementById('topStartPresBtn').classList.toggle('hidden', !isQaPhase);
+
+      document.getElementById('btnDockPrevSlide').classList.toggle('hidden', !(isPptPhase || isFinished));
+      document.getElementById('btnDockNextSlide').classList.toggle('hidden', !isPptPhase);
+      document.getElementById('btnDockBackStandby').classList.toggle('hidden', !(isPptPhase || isFinished));
+      document.getElementById('topFinishPresBtn').classList.toggle('hidden', !isPptPhase);
+      document.getElementById('topReplayVoiceBtn').classList.toggle('hidden', !(isPptPhase || mode === 'greeting' || mode === 'confirm'));
+
+      const countTag = inScopeCount > 0 ? ` (${inScopeCount})` : '';
+      document.getElementById('btnDockStartPres').innerHTML = `🎬 SELESAI TANYA & MULAI PRESENTASI${countTag}`;
+      document.getElementById('topStartPresBtn').innerHTML = `🎬 Selesai Tanya & Mulai Presentasi${countTag}`;
+
+      const whisperBtn = document.getElementById('btnPhysicalWhisper');
+      if (mode === 'listening') {
+        whisperBtn.className = 'hw-btn hw-blue-active';
+        whisperBtn.innerHTML = '✅ [1] SIMPAN PERTANYAAN INI';
+      } else {
+        whisperBtn.className = 'hw-btn hw-yellow';
+        whisperBtn.innerHTML = '🎤 [1] MULAI BISIK';
+      }
+
+      // ===== 1. MODE IDLE / STANDBY =====
+      if (isStandby) {
+        lastSpokenKey = '';
+        display.style.background = 'linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%)';
+        display.style.borderColor = '#7dd3fc';
+        display.innerHTML = `
+          <div class="badge-pill" style="background:#fef9c3; color:#854d0e; font-size:0.95rem;">😴 Mode IDLE • Menunggu Perintah Keliling</div>
+          <div class="sibaro-mascot-wrap">${getSibaroMascotSvg('idle', 172)}</div>
+          <h1 class="kid-font" style="font-size: 2.35rem; color: #0369a1; margin-bottom: 6px;">Halo! Aku SIBARO! 🤖💙</h1>
+          <div style="font-size: 1.12rem; font-weight: 700; color: #0284c7; background: #e0f2fe; padding: 8px 22px; border-radius: 999px; margin-bottom: 12px;">
+            📚 Topik Hari Ini: ${appState.topic}
+          </div>
+          <p style="font-size: 1.05rem; font-weight: 600; color: #475569; max-width: 600px;">
+            SIBARO sedang siap siaga menunggu aba-aba dari Ibu atau Bapak Guru untuk mulai berkeliling menyapa teman-teman di kelas!
+          </p>
+          <div class="kid-action-row">
+            <button class="kid-big-btn kid-btn-blue" onclick="event.stopPropagation(); commandStartRoaming();">
+              🚀 Mulai Keliling Kelas Sekarang!
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // ===== 2. MODE KELILING & SAPAAN DI MEJA =====
+      if (mode === 'greeting') {
+        display.style.background = 'linear-gradient(180deg, #ffffff 0%, #fefce8 100%)';
+        display.style.borderColor = '#facc15';
+
+        const greetKey = `greet-${appState.currentDesk}-${appState.greetingNonce}`;
+        const greetingSpeech = `Halo teman di Meja ${appState.currentDesk}! Ada yang bisa Sibaro bantu?`;
+
+        display.innerHTML = `
+          <div class="badge-pill" style="background:#dbeafe; color:#1d4ed8; font-size:1rem;">
+            🪑 SIBARO Tiba di Meja ${appState.currentDesk} ${currentDeskObj.student ? `(${currentDeskObj.student})` : ''}
+          </div>
+          <div class="sibaro-mascot-wrap">${getSibaroMascotSvg('happy', 152)}</div>
+          <div class="speech-bubble">
+            “Halo teman di Meja ${appState.currentDesk}! Ada yang bisa SIBARO bantu?” 😊
+          </div>
+          <div class="kid-action-row">
+            <button class="kid-big-btn kid-btn-yellow" onclick="event.stopPropagation(); triggerWhisperButton();">
+              🎤 Aku Mau Bisik Pertanyaan!
+            </button>
+            <button class="kid-big-btn kid-btn-green" onclick="event.stopPropagation(); triggerOkButton();">
+              👍 Sudah Paham, Lanjut!
+            </button>
+            ${inScopeCount > 0 ? `
+              <button class="kid-big-btn kid-btn-purple" onclick="event.stopPropagation(); finishAskingAndStartPresentation();">
+                🎬 Selesai Tanya & Presentasi (${inScopeCount})
+              </button>
+            ` : ''}
+          </div>
+        `;
+
+        if (lastSpokenKey !== greetKey) {
+          lastSpokenKey = greetKey;
+          speakIndonesian(greetingSpeech, null, { sfx: 'pop' });
+        }
+        return;
+      }
+
+      // ===== 3. MODE MENDENGARKAN BISIKAN =====
+      if (mode === 'listening') {
+        display.style.background = 'linear-gradient(180deg, #eff6ff 0%, #ffffff 100%)';
+        display.style.borderColor = '#38bdf8';
+
+        const micNoteHtml = appState.micNotice
+          ? `<div style="margin-top: 10px; font-size: 0.9rem; font-weight: 700; color: #b45309; background: #fef3c7; padding: 7px 16px; border-radius: 12px;">${appState.micNotice}</div>`
+          : '';
+
+        display.innerHTML = `
+          <div class="badge-pill" style="background:#e0f2fe; color:#0369a1; font-size:1rem;">🎤 SIBARO Mendengarkan Bisikanmu (Meja ${appState.currentDesk})</div>
+          <div class="sibaro-mascot-wrap">${getSibaroMascotSvg('listening', 132)}</div>
+          <div class="wave-bars">
+            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          </div>
+          <div class="live-transcript">${appState.liveTranscript || 'Bisikkan pertanyaanmu pelan-pelan ya, SIBARO dengarkan... 👂✨'}</div>
+          ${micNoteHtml}
+          <div class="kid-action-row">
+            <button class="kid-big-btn kid-btn-green" onclick="event.stopPropagation(); finishSingleStudentQuestion();">
+              ✅ Simpan Pertanyaanku!
+            </button>
+            <button class="kid-big-btn kid-btn-purple" onclick="event.stopPropagation(); finishAskingAndStartPresentation();">
+              🎬 Selesai Tanya & Presentasi
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // ===== 4. MODE KONFIRMASI (CERIA ATAU KALIMAT TENANG DI LUAR MATERI) =====
+      if (mode === 'confirm') {
+        const confirmKey = `confirm-${appState.confirmNonce}`;
+        const isCalm = appState.confirmType === 'calm';
+
+        if (isCalm) {
+          display.style.background = 'linear-gradient(180deg, #ecfdf5 0%, #e0f2fe 100%)';
+          display.style.borderColor = '#2dd4bf';
+          display.innerHTML = `
+            <div class="badge-pill" style="background: var(--teal-pastel); color: var(--teal-dark); font-size: 0.98rem;">
+              🌿 Disimpan Baik-Baik di Parkir Pertanyaan
+            </div>
+            <div class="sibaro-mascot-wrap">${getSibaroMascotSvg('calm', 150)}</div>
+            <div class="calm-bubble">${appState.confirmMessage}</div>
+            <div class="kid-action-row">
+              <button class="kid-big-btn kid-btn-teal" onclick="event.stopPropagation(); goNextGreetingNow();">
+                ⏭️ Lanjut Meja Berikutnya
+              </button>
+            </div>
+          `;
+          if (lastSpokenKey !== confirmKey) {
+            lastSpokenKey = confirmKey;
+            speakIndonesian(
+              appState.confirmSpeech || CALM_OUT_OF_SCOPE_TEXT,
+              () => {
+                clearTimeout(confirmAutoTimer);
+                confirmAutoTimer = setTimeout(goNextGreetingNow, 1100);
+              },
+              { sfx: 'calm', pitchOffset: -0.08, rateOffset: -0.05 }
+            );
+          }
+        } else {
+          display.style.background = 'linear-gradient(180deg, #f0fdf4 0%, #fef9c3 100%)';
+          display.style.borderColor = '#4ade80';
+          display.innerHTML = `
+            <div class="sibaro-mascot-wrap">${getSibaroMascotSvg('star', 160)}</div>
+            <h2 class="kid-font" style="font-size: 1.85rem; color: #15803d; max-width: 780px; margin-top: 6px;">
+              ${appState.confirmMessage}
+            </h2>
+            <div class="kid-action-row">
+              <button class="kid-big-btn kid-btn-green" onclick="event.stopPropagation(); goNextGreetingNow();">
+                ⏭️ Lanjut Meja Berikutnya
+              </button>
+            </div>
+          `;
+          if (lastSpokenKey !== confirmKey) {
+            lastSpokenKey = confirmKey;
+            const sfxName = appState.confirmType === 'happy' ? 'fanfare' : 'pop';
+            speakIndonesian(
+              appState.confirmSpeech || appState.confirmMessage,
+              () => {
+                clearTimeout(confirmAutoTimer);
+                confirmAutoTimer = setTimeout(goNextGreetingNow, 750);
+              },
+              { sfx: sfxName, pitchOffset: 0.04, rateOffset: 0.02 }
+            );
+          }
+        }
+        return;
+      }
+
+      // ===== 5. MODE PRESENTASI ANIMASI 4 BABAK DI DEPAN KELAS =====
+      if (isPptPhase) {
+        const cluster = appState.pptQueue[appState.pptClusterIndex];
+        if (!cluster) return;
+        const step = appState.pptSlideStep;
+        const speakKey = `ppt-${appState.pptClusterIndex}-${step}`;
+
+        const audioBanner = !voiceUnlocked
+          ? `<div style="position:absolute; top:18px; left:24px; background:#fef08a; color:#854d0e; font-size:0.82rem; font-weight:800; padding:6px 14px; border-radius:999px; cursor:pointer;">
+               🔇 Klik layar ini untuk membunyikan suara anak SIBARO
+             </div>`
+          : '';
+
+        const dotsHtml = `
+          ${audioBanner}
+          <div class="ppt-slide-indicator">
+            <span style="font-size: 0.84rem; font-weight: 800; color: var(--slate); margin-right: 6px;">
+              Pertanyaan ${appState.pptClusterIndex + 1}/${appState.pptQueue.length} • Babak ${step}/4
+            </span>
+            <div class="slide-dot ${step === 1 ? 'active' : ''}"></div>
+            <div class="slide-dot ${step === 2 ? 'active' : ''}"></div>
+            <div class="slide-dot ${step === 3 ? 'active' : ''}"></div>
+            <div class="slide-dot ${step === 4 ? 'active' : ''}"></div>
+          </div>
+        `;
+
+        if (step === 1) {
+          display.style.background = 'linear-gradient(180deg, #ffffff 0%, #eff6ff 100%)';
+          display.style.borderColor = '#60a5fa';
+          display.innerHTML = `
+            ${dotsHtml}
+            <div class="ppt-stage">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:6px;">
+                <span class="badge-pill" style="margin:0; font-size:0.95rem;">🔍 Pertanyaan Penasaran (${cluster.items.length} Teman)</span>
+                <span class="badge-pill" style="margin:0; background:#f3e8ff; color:#6b21a8; font-size:0.95rem;">${cluster.intentLabel}</span>
+              </div>
+              <div class="sibaro-mascot-wrap">${getSibaroMascotSvg('happy', 124)}</div>
+              <div class="ppt-question-box">“${cluster.representative}”</div>
+              <div style="font-size: 1.05rem; color: #0369a1; font-weight: 700;">Yuk kita buka rahasia jawabannya bersama SIBARO! ✨</div>
+            </div>
+          `;
+          if (lastSpokenKey !== speakKey) {
+            lastSpokenKey = speakKey;
+            speakIndonesian(
+              `Teman-teman, ada pertanyaan seru nih! ${cluster.representative}. Yuk kita lihat jawabannya bersama Sibaro!`,
+              () => { setTimeout(advancePptFlow, 900); },
+              { sfx: 'pop' }
+            );
+          }
+        } else if (step === 2) {
+          display.style.background = 'linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%)';
+          display.style.borderColor = '#4ade80';
+          const highlighted = highlightKeywordsAnimated(cluster.answer, cluster.representative);
+          display.innerHTML = `
+            ${dotsHtml}
+            <div class="ppt-stage">
+              <div class="badge-pill" style="background: var(--green-pastel); color: var(--green-dark); font-size: 0.98rem;">
+                📖 Penjelasan dari Materi Ibu/Bapak Guru ${cluster.pageNum ? `(Hal/Slide ${cluster.pageNum})` : ''}
+              </div>
+              <div class="story-split">
+                ${getThematicStageVisual(cluster)}
+                <div class="ppt-answer-box">${highlighted}</div>
+              </div>
+            </div>
+          `;
+          if (lastSpokenKey !== speakKey) {
+            lastSpokenKey = speakKey;
+            speakIndonesian(
+              cluster.answer,
+              () => { setTimeout(advancePptFlow, 1100); },
+              { sfx: 'pop', rateOffset: -0.03 }
+            );
+          }
+        } else if (step === 3) {
+          display.style.background = 'linear-gradient(180deg, #faf5ff 0%, #fef9c3 100%)';
+          display.style.borderColor = '#c084fc';
+          const imagineStory = buildImaginationStory(cluster);
+          display.innerHTML = `
+            ${dotsHtml}
+            <div class="ppt-stage">
+              <div class="badge-pill" style="background:#f3e8ff; color:#6b21a8; font-size:1rem;">
+                <span class="sparkle-float">✨</span> Ayo Berimajinasi Bersama SIBARO! <span class="sparkle-float">✨</span>
+              </div>
+              <div class="sibaro-mascot-wrap">${getSibaroMascotSvg('wizard', 124)}</div>
+              <div class="imagine-card">
+                <div class="imagine-text">${imagineStory}</div>
+              </div>
+            </div>
+          `;
+          if (lastSpokenKey !== speakKey) {
+            lastSpokenKey = speakKey;
+            speakIndonesian(
+              imagineStory,
+              () => { setTimeout(advancePptFlow, 1200); },
+              { sfx: 'magic', pitchOffset: 0.04 }
+            );
+          }
+        } else if (step === 4) {
+          display.style.background = 'linear-gradient(180deg, #fefce8 0%, #ffedd5 100%)';
+          display.style.borderColor = '#fb923c';
+          display.innerHTML = `
+            ${dotsHtml}
+            <div class="ppt-stage">
+              <div class="sibaro-mascot-wrap">${getSibaroMascotSvg('star', 142)}</div>
+              <h2 class="kid-font" style="font-size: 2.1rem; color: #9a3412; max-width: 760px;">
+                Keren banget kan teman-teman?! 👏🎉
+              </h2>
+              <p style="font-size: 1.28rem; font-weight: 800; color: #b45309; margin-top: 8px; max-width: 740px;">
+                Sekarang giliran Ibu atau Bapak Guru memberikan cerita dan contoh nyata yang lebih seru di depan kelas ya! 👩‍🏫✨
+              </p>
+            </div>
+          `;
+          if (lastSpokenKey !== speakKey) {
+            lastSpokenKey = speakKey;
+            speakIndonesian(
+              'Keren banget kan teman-teman! Sekarang giliran Ibu atau Bapak Guru memberikan contoh nyata yang lebih seru di depan kelas ya!',
+              () => { setTimeout(advancePptFlow, 1100); },
+              { sfx: 'fanfare', pitchOffset: 0.03 }
+            );
+          }
+        }
+        return;
+      }
+
+      // ===== 6. SELESAI PRESENTASI =====
+      if (isFinished) {
+        display.style.background = 'linear-gradient(180deg, #f0fdf4 0%, #e0f2fe 100%)';
+        display.style.borderColor = '#4ade80';
+        const parkBadge = parkedCount > 0
+          ? `<div style="margin-top: 14px; background: #ccfbf1; color: #0f766e; border: 2px solid #5eead4; font-weight: 800; padding: 10px 22px; border-radius: 999px; font-size: 1rem;">
+               🌿 Ada ${parkedCount} pertanyaan menarik di luar materi yang sudah SIBARO simpan baik-baik di Parkir Pertanyaan untuk Ibu/Bapak Guru!
+             </div>`
+          : '';
+        display.innerHTML = `
+          <div class="sibaro-mascot-wrap">${getSibaroMascotSvg('star', 160)}</div>
+          <h2 class="kid-font" style="font-size: 2.4rem; color: #15803d;">Hore! Presentasi SIBARO Selesai! 🎉</h2>
+          <p style="font-size: 1.22rem; font-weight: 700; color: var(--slate); margin-top: 6px;">
+            Terima kasih sudah semangat belajar hari ini! Yuk dengarkan penjelasan lanjutan dari Ibu/Bapak Guru!
+          </p>
+          ${parkBadge}
+          <div class="kid-action-row">
+            <button class="kid-big-btn kid-btn-blue" onclick="event.stopPropagation(); commandReturnStandby();">
+              🏠 Kembali ke Mode IDLE
+            </button>
+          </div>
+        `;
+        if (lastSpokenKey !== 'finished') {
+          lastSpokenKey = 'finished';
+          const extra = parkedCount > 0
+            ? ` Dan ada ${parkedCount} pertanyaan menarik di luar materi yang sudah Sibaro simpan baik-baik di Parkir Pertanyaan, nanti Ibu atau Bapak Guru yang bantu jawab ya!`
+            : '';
+          speakIndonesian(
+            'Hore! Semua pertanyaan teman-teman sudah terjawab! Terima kasih sudah semangat belajar bersama Sibaro.' + extra,
+            null,
+            { sfx: 'fanfare', pitchOffset: 0.03 }
+          );
+        }
+      }
+    }
+
+    function renderCurrentView() {
+      const params = new URLSearchParams(window.location.search);
+      const view = params.get('view');
+
+      document.getElementById('launcherView').classList.toggle('hidden', !!view);
+      document.getElementById('guruView').classList.toggle('hidden', view !== 'guru');
+      document.getElementById('robotView').classList.toggle('hidden', view !== 'robot');
+
+      if (view === 'guru') renderGuruView();
+      if (view === 'robot') renderRobotView();
+    }
+
+    function openBothWindows() {
+      const baseUrl = window.location.href.split('?')[0];
+      window.open(baseUrl + '?view=robot', 'SibaroRobotWindow', 'width=1120,height=760');
+      window.location.href = baseUrl + '?view=guru';
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement.tagName.toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      const view = new URLSearchParams(window.location.search).get('view');
+      if (view !== 'robot') return;
+
+      if (e.key === '1') triggerWhisperButton();
+      if (e.key === '2') triggerOkButton();
+      if (e.key === '3') triggerCancelButton();
+    });
+
+    loadSavedState();
+    renderCurrentView();
+  </script>
+</body>
+</html>
